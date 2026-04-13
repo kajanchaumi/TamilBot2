@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Quick Feedback</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue:    #111111;
+      --blue-d:  #000000;
+      --blue-l:  #f0f0f0;
+      --gold:    #f59e0b;
+      --gold-h:  #d97706;
+      --bg:      #ffffff;
+      --surface: #ffffff;
+      --border:  #e0e0e0;
+      --text:    #0d0d0d;
+      --muted:   #555555;
+      --faint:   #999999;
+      --radius:  11px;
+    }
+
+    /* ── Fixed full-height, zero scroll ───────────────────────── */
+    html, body {
+      height: 100%; overflow: hidden;
+      font-family: "Inter","Noto Sans Tamil",sans-serif;
+      background: var(--bg); color: var(--text);
+      font-size: 15px; /* base — all rem values scale from here */
+    }
+
+    /* ── Header ──────────────────────────────────────────────── */
+    header {
+      background: linear-gradient(135deg, #0a0a0a, #1a1a1a);
+      color: #fff; padding: 11px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,.18);
+      flex-shrink: 0; height: 52px;
+    }
+    .hdr-left { display: flex; align-items: center; gap: 11px; }
+    .hdr-icon { font-size: 22px; }
+    .hdr-title { font-size: 1.02rem; font-weight: 700; letter-spacing: .2px; }
+    .hdr-sub   { font-size: .72rem; opacity: .84; margin-top: 1px; }
+    .back-btn {
+      background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3);
+      color: #fff; border-radius: 20px; padding: 6px 16px;
+      font-size: .82rem; font-weight: 500; cursor: pointer;
+      transition: background .2s;
+    }
+    .back-btn:hover { background: rgba(255,255,255,.26); }
+
+    /* ── Wrapper — fixed height below header ──────────────────── */
+    .wrapper {
+      height: calc(100vh - 52px);
+      display: flex; flex-direction: column;
+      padding: 12px 20px 10px; gap: 10px;
+      overflow: hidden;
+    }
+
+    /* ── Progress bar row ─────────────────────────────────────── */
+    .prog-row {
+      display: flex; align-items: center; gap: 12px;
+      flex-shrink: 0; height: 22px;
+    }
+    .prog-bg {
+      flex: 1; height: 7px; background: #e0e0e0;
+      border-radius: 999px; overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #111111 0%, #555555 100%);
+      transition: width .38s cubic-bezier(.4,0,.2,1); width: 0%;
+    }
+    .prog-pct {
+      font-size: .76rem; font-weight: 700; color: #111111;
+      min-width: 34px; text-align: right;
+    }
+    .prog-dots { display: flex; gap: 5px; }
+    .p-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #d0d0d0; transition: background .22s, transform .15s;
+    }
+    .p-dot.done { background: #111111; transform: scale(1.15); }
+
+    /* ── Alert ────────────────────────────────────────────────── */
+    .alert {
+      border-radius: 9px; padding: 9px 14px;
+      font-size: .84rem; font-weight: 500; display: none; flex-shrink: 0;
+    }
+    .alert.error { background: #fff0f0; color: #cc0000; border: 1px solid #ffcccc; }
+
+    /* ── Main grid ────────────────────────────────────────────── */
+    .grid {
+      flex: 1; min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* ── Rating card ──────────────────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 16px 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.06);
+      display: flex; flex-direction: column; gap: 5px;
+      transition: border-color .18s, box-shadow .18s;
+    }
+    .card:focus-within {
+      border-color: #999999;
+      box-shadow: 0 2px 10px rgba(0,0,0,.08);
+    }
+    .card-full { grid-column: 1 / -1; }
+
+    .card-title {
+      font-size: .9rem; font-weight: 700; color: var(--blue);
+      display: flex; align-items: center; gap: 7px;
+      letter-spacing: .1px;
+    }
+    .card-title .t-icon { font-size: 1rem; }
+    .card-sub {
+      font-size: .78rem; color: var(--muted); line-height: 1.4;
+      margin-bottom: 2px;
+    }
+
+    /* ── Stars ────────────────────────────────────────────────── */
+    .stars-row {
+      display: flex; align-items: center; gap: 2px;
+      margin-top: 4px;
+    }
+    .star {
+      /* Clickable area is larger than the visual glyph */
+      font-size: 1.55rem;
+      cursor: pointer; color: #d0d0d0;
+      transition: color .12s, transform .1s;
+      user-select: none; line-height: 1;
+      padding: 2px 3px; border-radius: 4px;
+    }
+    .star:hover, .star.hov {
+      color: var(--gold);
+      transform: scale(1.18);
+    }
+    .star.sel { color: var(--gold); }
+    /* Slight drop on active/press */
+    .star:active { transform: scale(.92); }
+    .star-lbl {
+      font-size: .76rem; font-weight: 500; color: var(--muted);
+      margin-left: 7px; min-width: 70px; letter-spacing: .1px;
+    }
+
+    /* ── Open feedback — full-width card ──────────────────────── */
+    .open-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+      margin-top: 4px;
+    }
+    .open-col {}
+    .open-col label {
+      font-size: .8rem; font-weight: 600; color: var(--muted);
+      display: block; margin-bottom: 5px; letter-spacing: .1px;
+    }
+    textarea {
+      width: 100%; padding: 8px 11px;
+      border: 1.5px solid var(--border); border-radius: 8px;
+      font-size: .84rem; font-family: inherit;
+      resize: none; outline: none;
+      color: var(--text); background: #f8f8f8;
+      transition: border-color .2s, box-shadow .18s;
+      height: 60px; line-height: 1.5;
+    }
+    textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(0,0,0,.07);
+    }
+    textarea::placeholder { color: var(--faint); font-size: .82rem; }
+    .char-count {
+      font-size: .68rem; color: var(--faint); text-align: right;
+      margin-top: 3px;
+    }
+
+    /* ── Submit row ───────────────────────────────────────────── */
+    .submit-row {
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 2px 0;
+    }
+    .submit-note {
+      font-size: .78rem; color: var(--muted); line-height: 1.5; flex: 1;
+    }
+    .submit-note strong { color: var(--text); }
+    .btn-submit {
+      padding: 11px 32px;
+      background: linear-gradient(135deg, #111111, #000000);
+      color: #ffffff; border: none; border-radius: 11px;
+      font-size: .95rem; font-weight: 700; cursor: pointer;
+      transition: opacity .2s, transform .12s;
+      box-shadow: 0 4px 14px rgba(0,0,0,.18);
+      white-space: nowrap; flex-shrink: 0; letter-spacing: .2px;
+    }
+    .btn-submit:hover    { opacity: .91; transform: translateY(-1px); }
+    .btn-submit:active   { transform: translateY(0); }
+    .btn-submit:disabled { opacity: .45; cursor: default; transform: none; }
+
+    /* ── Thank-you overlay ────────────────────────────────────── */
+    .thankyou-overlay {
+      position: fixed; inset: 0; background: var(--bg);
+      display: none; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 16px; text-align: center; padding: 32px;
+    }
+    .thankyou-overlay.show { display: flex; }
+    .ty-icon  { font-size: 3.5rem; }
+    .ty-title { font-size: 1.45rem; font-weight: 700; color: var(--blue); }
+    .ty-text  {
+      font-size: .92rem; color: var(--muted); line-height: 1.65;
+      max-width: 360px;
+    }
+    .btn-close {
+      padding: 11px 30px; background: #111111; color: #ffffff;
+      border: none; border-radius: 11px; font-size: .95rem; font-weight: 600;
+      cursor: pointer; transition: opacity .2s;
+      box-shadow: 0 3px 10px rgba(0,0,0,.15);
+    }
+    .btn-close:hover { opacity: .88; }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ────────────────────────────────────────────────── -->
+<header>
+  <div class="hdr-left">
+    <div class="hdr-icon">⭐</div>
+    <div>
+      <div class="hdr-title">Quick Feedback</div>
+      <div class="hdr-sub">Help us improve — takes under 60 seconds</div>
+    </div>
+  </div>
+  <button class="back-btn" onclick="window.close()">✕ Close</button>
+</header>
+
+<!-- ── Feedback form ─────────────────────────────────────────── -->
+<div class="wrapper" id="feedback-form">
+
+  <!-- Progress -->
+  <div class="prog-row">
+    <div class="prog-bg"><div class="prog-fill" id="prog-fill"></div></div>
+    <div class="prog-pct" id="prog-pct">0%</div>
+    <div class="prog-dots">
+      <div class="p-dot" id="pd-0" title="Ease of Use"></div>
+      <div class="p-dot" id="pd-1" title="UI Design"></div>
+      <div class="p-dot" id="pd-2" title="Language Understanding"></div>
+      <div class="p-dot" id="pd-3" title="Response Clarity"></div>
+      <div class="p-dot" id="pd-4" title="Answer Quality"></div>
+      <div class="p-dot" id="pd-5" title="Open Feedback"></div>
+    </div>
+  </div>
+
+  <!-- Alert -->
+  <div class="alert" id="alert-box"></div>
+
+  <!-- Cards grid -->
+  <div class="grid">
+
+    <!-- 1: Ease of Use -->
+    <div class="card">
+      <div class="card-title"><span class="t-icon">🖱️</span> Ease of Use</div>
+      <div class="card-sub">How easy was it to use the chatbot?</div>
+      <div class="stars-row" id="stars-ease">
+        <span class="star" onclick="rate('ease',1)" onmouseenter="hover('ease',1)" onmouseleave="unhover('ease')">★</span>
+        <span class="star" onclick="rate('ease',2)" onmouseenter="hover('ease',2)" onmouseleave="unhover('ease')">★</span>
+        <span class="star" onclick="rate('ease',3)" onmouseenter="hover('ease',3)" onmouseleave="unhover('ease')">★</span>
+        <span class="star" onclick="rate('ease',4)" onmouseenter="hover('ease',4)" onmouseleave="unhover('ease')">★</span>
+        <span class="star" onclick="rate('ease',5)" onmouseenter="hover('ease',5)" onmouseleave="unhover('ease')">★</span>
+        <span class="star-lbl" id="lbl-ease"></span>
+      </div>
+    </div>
+
+    <!-- 2: UI Design -->
+    <div class="card">
+      <div class="card-title"><span class="t-icon">🎨</span> UI Design</div>
+      <div class="card-sub">How visually appealing is the interface?</div>
+      <div class="stars-row" id="stars-ui">
+        <span class="star" onclick="rate('ui',1)" onmouseenter="hover('ui',1)" onmouseleave="unhover('ui')">★</span>
+        <span class="star" onclick="rate('ui',2)" onmouseenter="hover('ui',2)" onmouseleave="unhover('ui')">★</span>
+        <span class="star" onclick="rate('ui',3)" onmouseenter="hover('ui',3)" onmouseleave="unhover('ui')">★</span>
+        <span class="star" onclick="rate('ui',4)" onmouseenter="hover('ui',4)" onmouseleave="unhover('ui')">★</span>
+        <span class="star" onclick="rate('ui',5)" onmouseenter="hover('ui',5)" onmouseleave="unhover('ui')">★</span>
+        <span class="star-lbl" id="lbl-ui"></span>
+      </div>
+    </div>
+
+    <!-- 3: Language Understanding -->
+    <div class="card">
+      <div class="card-title"><span class="t-icon">🌐</span> Language Understanding</div>
+      <div class="card-sub">Did it understand Tamil / Sinhala / mixed queries?</div>
+      <div class="stars-row" id="stars-understanding">
+        <span class="star" onclick="rate('understanding',1)" onmouseenter="hover('understanding',1)" onmouseleave="unhover('understanding')">★</span>
+        <span class="star" onclick="rate('understanding',2)" onmouseenter="hover('understanding',2)" onmouseleave="unhover('understanding')">★</span>
+        <span class="star" onclick="rate('understanding',3)" onmouseenter="hover('understanding',3)" onmouseleave="unhover('understanding')">★</span>
+        <span class="star" onclick="rate('understanding',4)" onmouseenter="hover('understanding',4)" onmouseleave="unhover('understanding')">★</span>
+        <span class="star" onclick="rate('understanding',5)" onmouseenter="hover('understanding',5)" onmouseleave="unhover('understanding')">★</span>
+        <span class="star-lbl" id="lbl-understanding"></span>
+      </div>
+    </div>
+
+    <!-- 4: Response Clarity -->
+    <div class="card">
+      <div class="card-title"><span class="t-icon">💬</span> Response Clarity</div>
+      <div class="card-sub">Were the chatbot's answers clear and understandable?</div>
+      <div class="stars-row" id="stars-clarity">
+        <span class="star" onclick="rate('clarity',1)" onmouseenter="hover('clarity',1)" onmouseleave="unhover('clarity')">★</span>
+        <span class="star" onclick="rate('clarity',2)" onmouseenter="hover('clarity',2)" onmouseleave="unhover('clarity')">★</span>
+        <span class="star" onclick="rate('clarity',3)" onmouseenter="hover('clarity',3)" onmouseleave="unhover('clarity')">★</span>
+        <span class="star" onclick="rate('clarity',4)" onmouseenter="hover('clarity',4)" onmouseleave="unhover('clarity')">★</span>
+        <span class="star" onclick="rate('clarity',5)" onmouseenter="hover('clarity',5)" onmouseleave="unhover('clarity')">★</span>
+        <span class="star-lbl" id="lbl-clarity"></span>
+      </div>
+    </div>
+
+    <!-- 5: Overall Quality — full width -->
+    <div class="card card-full">
+      <div class="card-title"><span class="t-icon">🏆</span> Overall Answer Quality</div>
+      <div class="card-sub">How accurate and helpful were the answers provided overall?</div>
+      <div class="stars-row" id="stars-quality">
+        <span class="star" onclick="rate('quality',1)" onmouseenter="hover('quality',1)" onmouseleave="unhover('quality')">★</span>
+        <span class="star" onclick="rate('quality',2)" onmouseenter="hover('quality',2)" onmouseleave="unhover('quality')">★</span>
+        <span class="star" onclick="rate('quality',3)" onmouseenter="hover('quality',3)" onmouseleave="unhover('quality')">★</span>
+        <span class="star" onclick="rate('quality',4)" onmouseenter="hover('quality',4)" onmouseleave="unhover('quality')">★</span>
+        <span class="star" onclick="rate('quality',5)" onmouseenter="hover('quality',5)" onmouseleave="unhover('quality')">★</span>
+        <span class="star-lbl" id="lbl-quality"></span>
+      </div>
+    </div>
+
+    <!-- 6: Open Feedback — full width, two side-by-side textareas -->
+    <div class="card card-full">
+      <div class="card-title"><span class="t-icon">💡</span> Open Feedback</div>
+      <div class="open-row">
+        <div class="open-col">
+          <label>What do you like most?</label>
+          <textarea id="liked-most" maxlength="300"
+            placeholder="e.g. The Tamil language support is really helpful…"
+            oninput="charCount(this,'like-count');updateProgress()"></textarea>
+          <div class="char-count"><span id="like-count">0</span> / 300</div>
+        </div>
+        <div class="open-col">
+          <label>What could be improved?</label>
+          <textarea id="improvement" maxlength="300"
+            placeholder="e.g. I wish it could also answer questions about…"
+            oninput="charCount(this,'imp-count');updateProgress()"></textarea>
+          <div class="char-count"><span id="imp-count">0</span> / 300</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /grid -->
+
+  <!-- Submit row -->
+  <div class="submit-row">
+    <div class="submit-note">
+      🔒 Stored securely · used only to improve out bot.<br>
+      <strong></strong>
+    </div>
+    <button class="btn-submit" id="submit-btn" onclick="submitFeedback()">
+      Submit Feedback
+    </button>
+  </div>
+
+</div><!-- /wrapper -->
+
+<!-- Thank-you screen (overlays after submit) -->
+<div class="thankyou-overlay" id="thankyou">
+  <div class="ty-icon">🎉</div>
+  <div class="ty-title">Thank you for your feedback!</div>
+  <div class="ty-text">
+    Your response has been recorded. <!--It will help make Cyber Mitra more helpful
+    for Tamil and Sinhala speaking users everywhere.-->
+  </div>
+  <button class="btn-close" onclick="window.close()">Close</button>
+</div>
+
+<script>
+// ── State ────────────────────────────────────────────────────────
+const ratings = { ease:0, ui:0, understanding:0, clarity:0, quality:0 };
+const LABELS  = ['', 'Poor 😞', 'Fair 😐', 'Good 😊', 'Very Good 😃', 'Excellent 🌟'];
+
+// ── Star interaction ─────────────────────────────────────────────
+function hover(key, n) {
+  document.querySelectorAll(`#stars-${key} .star`).forEach((s, i) => s.classList.toggle('hov', i < n));
+}
+function unhover(key) {
+  document.querySelectorAll(`#stars-${key} .star`).forEach(s => s.classList.remove('hov'));
+}
+function rate(key, n) {
+  ratings[key] = n;
+  document.querySelectorAll(`#stars-${key} .star`).forEach((s, i) => s.classList.toggle('sel', i < n));
+  const lbl = document.getElementById(`lbl-${key}`);
+  if (lbl) lbl.textContent = LABELS[n] || '';
+  updateProgress();
+}
+
+// ── Progress tracker ─────────────────────────────────────────────
+function updateProgress() {
+  const keys = ['ease','ui','understanding','clarity','quality'];
+  const ratedCount = keys.filter(k => ratings[k] > 0).length;
+  const hasText    = (
+    (document.getElementById('liked-most').value.trim()) +
+    (document.getElementById('improvement').value.trim())
+  ).length > 0;
+  const done = ratedCount + (hasText ? 1 : 0);
+  const pct  = Math.round((done / 6) * 100);
+
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-pct').textContent  = pct + '%';
+  keys.forEach((k, i) => {
+    document.getElementById(`pd-${i}`).classList.toggle('done', ratings[k] > 0);
+  });
+  document.getElementById('pd-5').classList.toggle('done', hasText);
+}
+
+// ── Char counter ─────────────────────────────────────────────────
+function charCount(ta, id) {
+  document.getElementById(id).textContent = ta.value.length;
+}
+
+// ── Submit ───────────────────────────────────────────────────────
+async function submitFeedback() {
+  const missing = Object.entries(ratings)
+    .filter(([, v]) => v === 0)
+    .map(([k]) => k);
+
+  if (missing.length > 0) {
+    showAlert(`Please rate all 5 categories before submitting. Missing: ${missing.join(', ')}.`);
+    return;
+  }
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true; btn.textContent = 'Submitting…';
+
+  const payload = {
+    ease_of_use          : ratings.ease,
+    ui_rating            : ratings.ui,
+    understanding        : ratings.understanding,
+    response_clarity     : ratings.clarity,
+    answer_quality       : ratings.quality,
+    liked_most           : document.getElementById('liked-most').value.trim(),
+    improvement_comments : document.getElementById('improvement').value.trim(),
+  };
+
+  try {
+    const r = await fetch('/submit_feedback', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const d = await r.json();
+    if (r.ok) {
+      document.getElementById('feedback-form').style.display = 'none';
+      document.getElementById('thankyou').classList.add('show');
+    } else {
+      showAlert(d.error || 'Submission failed. Please try again.');
+      btn.disabled = false; btn.textContent = 'Submit Feedback';
+    }
+  } catch(e) {
+    showAlert('Network error. Please check your connection and try again.');
+    btn.disabled = false; btn.textContent = 'Submit Feedback';
+  }
+}
+
+function showAlert(msg) {
+  const el = document.getElementById('alert-box');
+  el.textContent = msg;
+  el.className = 'alert error';
+  el.style.display = 'block';
+}
+</script>
+</body>
+</html>

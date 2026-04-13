@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cyber காவலன்</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue:        #111111;
+      --blue-d:      #000000;
+      --blue-l:      #f0f0f0;
+      --side-w:      220px;
+      --faq-w:       270px;
+      --bg:          #ffffff;
+      --surface:     #ffffff;
+      --border:      #e0e0e0;
+      --text:        #0d0d0d;
+      --text-muted:  #555555;
+      --text-faint:  #999999;
+      --sidebar-bg:  #f7f7f7;
+      --header-bg:   linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+      --bubble-bot:  #ffffff;
+      --bubble-usr:  #111111;
+      --bubble-usr-txt: #ffffff;
+      --input-bg:    #ffffff;
+      --input-border:#cccccc;
+      --faq-bg:      #ffffff;
+      --faq-q-bg:    #f5f5f5;
+      --faq-open-q:  #ebebeb;
+      --chip-bg:     #f0f0f0;
+      --chip-border: #c0c0c0;
+      --modal-bg:    #ffffff;
+      --modal-overlay: rgba(0,0,0,0.5);
+      --star-empty:  #d0d0d0;
+      --star-filled: #f59e0b;
+    }
+    body.dark {
+      --blue:        #2563eb;
+      --blue-d:      #1d4ed8;
+      --blue-l:      #0d1a3a;
+      --bg:          #080c14;
+      --surface:     #0d1525;
+      --border:      #1a2640;
+      --text:        #cbd5e1;
+      --text-muted:  #8899aa;
+      --text-faint:  #374151;
+      --sidebar-bg:  #0a1220;
+      --header-bg:   linear-gradient(135deg, #020509 0%, #060e1c 100%);
+      --bubble-bot:  #0d1525;
+      --bubble-usr:  #1e3a6e;
+      --bubble-usr-txt: #e2e8f0;
+      --input-bg:    #0a1220;
+      --input-border:#1e2d45;
+      --faq-bg:      #0a1220;
+      --faq-q-bg:    #0a1220;
+      --faq-open-q:  #0d2e5a;
+      --chip-bg:     #0d1a3a;
+      --chip-border: #1e3a6e;
+      --modal-bg:    #0d1525;
+      --modal-overlay: rgba(0,0,0,0.75);
+      --star-empty:  #2a3547;
+      --star-filled: #f59e0b;
+    }
+
+    html, body { height: 100%; overflow: hidden; }
+    body {
+      font-family: "Inter","Noto Sans Tamil",sans-serif;
+      background: var(--bg); color: var(--text);
+      display: flex; flex-direction: column;
+      transition: background .25s, color .25s;
+    }
+
+    /* Header */
+    header {
+      background: var(--header-bg); color: #fff;
+      padding: 12px 20px; display: flex;
+      align-items: center; justify-content: space-between;
+      flex-shrink: 0; box-shadow: 0 2px 8px rgba(0,0,0,.25); z-index: 10;
+    }
+    .hdr-left  { display: flex; align-items: center; gap: 12px; }
+    .hdr-icon  { font-size: 26px; }
+    .hdr-title { font-size: 1.1rem; font-weight: 700; }
+    .hdr-sub   { font-size: .74rem; opacity: .8; }
+    .hdr-right { display: flex; align-items: center; gap: 10px; }
+
+    .user-badge {
+      background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3);
+      border-radius: 20px; padding: 4px 12px; font-size: .78rem;
+      display: flex; align-items: center; gap: 6px; cursor: pointer;
+    }
+    .user-badge:hover { background: rgba(255,255,255,.28); }
+    .dark-toggle, .btn-logout {
+      background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3);
+      color: #fff; border-radius: 20px; padding: 5px 12px; font-size: .78rem;
+      cursor: pointer; transition: background .2s;
+    }
+    .dark-toggle:hover, .btn-logout:hover { background: rgba(255,255,255,.28); }
+
+    .lang-toggle {
+      display: flex; align-items: center; gap: 4px;
+      background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25);
+      border-radius: 22px; padding: 3px 5px;
+    }
+    .lang-btn {
+      background: none; border: none; color: rgba(255,255,255,.75);
+      border-radius: 16px; padding: 4px 9px; font-size: .74rem; font-weight: 600;
+      cursor: pointer; transition: background .15s, color .15s;
+    }
+    .lang-btn:hover  { background: rgba(255,255,255,.2); color: #fff; }
+    .lang-btn.active { background: rgba(255,255,255,0.9); color: #000000; }
+    body.dark .lang-btn.active { background: #1e3a6e; color: #93c5fd; }
+
+    /* 3-column layout */
+    .layout { flex: 1; min-height: 0; display: flex; overflow: hidden; }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--side-w); background: var(--sidebar-bg);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      padding: 16px 12px; gap: 8px;
+      flex-shrink: 0; overflow-y: auto;
+    }
+    .sidebar-label {
+      font-size: .68rem; font-weight: 700; color: var(--text-faint);
+      letter-spacing: 1px; text-transform: uppercase; padding: 0 8px; margin-bottom: 4px;
+    }
+    .nav-btn {
+      display: flex; align-items: center; gap: 10px;
+      width: 100%; padding: 11px 14px; border: none; border-radius: 10px;
+      background: none; color: var(--text-muted);
+      font-size: .88rem; font-weight: 500; cursor: pointer;
+      transition: background .18s, color .18s; text-align: left;
+    }
+    .nav-btn:hover { background: #eeeeee; color: #111111; }
+    body.dark .nav-btn:hover { background: #0d2e5a; color: #90caf9; }
+    .nav-btn.active { background: var(--blue); color: #fff; }
+    .nav-btn .icon { font-size: 16px; width: 20px; text-align: center; }
+    .sidebar-divider { border: none; border-top: 1px solid var(--border); margin: 6px 0; }
+
+    /* Chat panel */
+    .chat-panel { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+    #chat-area {
+      flex: 1; min-height: 0; overflow-y: auto;
+      padding: 18px 22px;
+      display: flex; flex-direction: column; gap: 14px;
+      scroll-behavior: smooth; scrollbar-width: thin; scrollbar-color: #cccccc transparent;
+    }
+    #chat-area::-webkit-scrollbar { width: 5px; }
+    #chat-area::-webkit-scrollbar-thumb { background: #cccccc; border-radius: 3px; }
+    body.dark #chat-area { scrollbar-color: #1e2d45 transparent; }
+    body.dark #chat-area::-webkit-scrollbar-thumb { background: #1e2d45; }
+
+    /* Welcome card */
+    .welcome-card {
+      background: var(--surface); border-radius: 14px; padding: 22px 26px;
+      box-shadow: 0 1px 6px rgba(0,0,0,.08); text-align: center;
+      max-width: 560px; margin: 0 auto;
+    }
+    .welcome-card .emoji { font-size: 2.2rem; }
+    .welcome-card h2 { margin: 8px 0 5px; color: var(--blue); font-size: 1.05rem; }
+    .welcome-card p  { color: var(--text-muted); font-size: .88rem; line-height: 1.6; }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-top: 14px; }
+    .chip {
+      background: var(--chip-bg); color: var(--blue); border: 1px solid var(--chip-border);
+      border-radius: 20px; padding: 5px 13px; font-size: .8rem; cursor: pointer;
+    }
+    .chip:hover { background: #e8e8e8; }
+    body.dark .chip:hover { background: #0d2e4a; }
+
+    /* Message bubbles */
+    .msg-row { display: flex; gap: 9px; max-width: 84%; animation: fadeUp .22s ease; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(7px);} to{opacity:1;transform:translateY(0);} }
+    .msg-row.user { align-self: flex-end; flex-direction: row-reverse; }
+    .msg-row.bot  { align-self: flex-start; }
+    .avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; flex-shrink: 0;
+    }
+    .avatar.bot-av  { background: var(--blue); color: #fff; }
+    .avatar.user-av { background: var(--blue-l); color: var(--blue); }
+    .bubble {
+      padding: 11px 15px; border-radius: 15px;
+      font-size: .91rem; line-height: 1.65; word-wrap: break-word;
+    }
+    .user .bubble { background: var(--bubble-usr); color: var(--bubble-usr-txt); border-bottom-right-radius: 3px; }
+    .bot .bubble {
+      background: var(--bubble-bot); color: var(--text);
+      border-bottom-left-radius: 3px; box-shadow: 0 1px 5px rgba(0,0,0,.09);
+    }
+    .bot .bubble strong { color: var(--blue); }
+    .bot .bubble a { color: #111111; text-decoration: none; border-bottom: 1px dotted #555555; }
+    body.dark .bot .bubble a { color: #60a5fa; border-bottom-color: #60a5fa; }
+    .bot .bubble a:hover { border-bottom-style: solid; }
+
+    /* Star rating */
+    .rating-row { display: flex; align-items: center; gap: 6px; margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--border); flex-wrap: wrap; }
+    .rating-label { font-size: .72rem; color: var(--text-faint); }
+    .star-btn {
+      background: none; border: none; cursor: pointer;
+      font-size: 1.2rem; color: var(--star-empty); padding: 2px; line-height: 1;
+      transition: color .15s, transform .1s;
+    }
+    .star-btn:hover { transform: scale(1.2); }
+    .star-btn.lit   { color: var(--star-filled); }
+    .rating-done { font-size: .75rem; color: #166534; font-weight: 600; }
+    body.dark .rating-done { color: #4ade80; }
+
+    /* ADDED: Suggest improvement button */
+    .btn-suggest {
+      background: none; border: 1.5px solid var(--chip-border);
+      color: var(--text-muted); border-radius: 14px;
+      padding: 3px 10px; font-size: .72rem; font-weight: 600;
+      cursor: pointer; transition: background .18s, border-color .18s;
+      white-space: nowrap; margin-left: auto;
+    }
+    .btn-suggest:hover {
+      background: #fef9c3; border-color: #ca8a04; color: #92400e;
+    }
+    body.dark .btn-suggest:hover { background: #1c1607; border-color: #92400e; color: #fbbf24; }
+    .btn-suggest.submitted { color: #166534; border-color: #166534; cursor: default; }
+    body.dark .btn-suggest.submitted { color: #4ade80; border-color: #4ade80; }
+
+    /* ADDED: Audio player bar */
+    .audio-bar {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      margin-top: 10px; padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .audio-label {
+      font-size: .72rem; color: var(--text-faint);
+      white-space: nowrap;
+    }
+    .audio-player {
+      flex: 1; min-width: 200px; max-width: 340px; height: 36px;
+      border-radius: 20px; outline: none;
+      accent-color: var(--blue);
+    }
+    .audio-dl-btn {
+      font-size: .72rem; font-weight: 600; white-space: nowrap;
+      color: var(--blue); text-decoration: none;
+      border: 1.5px solid var(--chip-border); border-radius: 14px;
+      padding: 3px 10px; transition: background .15s;
+    }
+    .audio-dl-btn:hover { background: var(--chip-bg); }
+
+    /* Typing indicator */
+    .typing-row { display: flex; gap: 9px; align-self: flex-start; animation: fadeUp .22s ease; }
+    .typing-bubble {
+      background: var(--bubble-bot); border-radius: 15px; border-bottom-left-radius: 3px;
+      padding: 13px 17px; box-shadow: 0 1px 5px rgba(0,0,0,.09);
+      display: flex; gap: 5px; align-items: center;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #aaaaaa; animation: bounce 1.2s infinite; }
+    body.dark .dot { background: #2a4060; }
+    .dot:nth-child(2) { animation-delay:.2s; }
+    .dot:nth-child(3) { animation-delay:.4s; }
+    @keyframes bounce { 0%,80%,100%{transform:translateY(0);} 40%{transform:translateY(-6px);} }
+
+    /* Input bar */
+    #input-bar {
+      background: var(--surface); border-top: 1px solid var(--border);
+      padding: 12px 18px; display: flex; gap: 9px; align-items: flex-end;
+      flex-shrink: 0;
+    }
+    #user-input {
+      flex: 1; border: 1.5px solid var(--input-border); border-radius: 22px;
+      padding: 10px 17px; font-size: .93rem; font-family: inherit;
+      resize: none; outline: none; max-height: 110px; overflow-y: auto;
+      line-height: 1.5; background: var(--input-bg); color: var(--text);
+      transition: border-color .2s;
+    }
+    #user-input:focus { border-color: var(--blue); }
+    #user-input::placeholder { color: var(--text-faint); }
+    #send-btn {
+      width: 42px; height: 42px; background: var(--blue); color: #fff;
+      border: none; border-radius: 50%; font-size: 18px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .2s, transform .1s; flex-shrink: 0;
+    }
+    #send-btn:hover { background: var(--blue-d); transform: scale(1.05); }
+
+    /* English Translation Toggle */
+    .translate-bar {
+      display: flex; align-items: center; gap: 8px;
+      margin-top: 10px; padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .btn-translate {
+      background: var(--chip-bg);
+      border: 1.5px solid var(--chip-border);
+      color: var(--blue); border-radius: 16px;
+      padding: 5px 14px; font-size: .76rem; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; gap: 6px;
+      transition: background .18s, border-color .18s, box-shadow .18s;
+      white-space: nowrap; line-height: 1;
+    }
+    .btn-translate:hover {
+      background: #e8e8e8; border-color: var(--blue);
+      box-shadow: 0 2px 8px rgba(0,0,0,.1);
+    }
+    body.dark .btn-translate:hover { background: #0d2e4a; box-shadow: 0 2px 8px rgba(30,58,110,.2); }
+    .btn-translate.is-open {
+      background: var(--blue); color: #fff;
+      border-color: var(--blue-d);
+    }
+    .btn-translate.is-open:hover { background: var(--blue-d); }
+    body.dark .btn-translate { border-color: #1d4ed8; color: #93c5fd; background: #0d2e5a; }
+    body.dark .btn-translate:hover { background: #123a7a; }
+    body.dark .btn-translate.is-open { background: var(--blue); color: #fff; }
+    .translate-hint {
+      font-size: .71rem; color: var(--text-faint); font-style: italic;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .btn-translate::before {
+      content: ''; display: inline-block;
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #4caf50; flex-shrink: 0;
+      animation: pulseDot 2.4s ease-in-out infinite;
+    }
+    .btn-translate.is-open::before { background: rgba(255,255,255,.7); animation: none; }
+    @keyframes pulseDot {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: .4; transform: scale(.7); }
+    }
+
+    .en-panel {
+      max-height: 0; overflow: hidden;
+      transition: max-height .42s cubic-bezier(.4,0,.2,1),
+                  padding   .32s ease,
+                  opacity   .30s ease;
+      opacity: 0;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f7f7f7 0%, #f0f0f0 100%);
+      border-left: 3px solid var(--blue);
+      font-size: .88rem; line-height: 1.78; color: var(--text);
+    }
+    body.dark .en-panel { background: linear-gradient(135deg, #0a1e3d 0%, #0c2545 100%); }
+    .en-panel.open {
+      max-height: 400px; overflow-y: auto;
+      padding: 13px 15px; opacity: 1; margin-top: 10px;
+      scrollbar-width: thin; scrollbar-color: #cccccc transparent;
+    }
+    .en-panel::-webkit-scrollbar { width: 4px; }
+    .en-panel::-webkit-scrollbar-thumb { background: #cccccc; border-radius: 3px; }
+    body.dark .en-panel { scrollbar-color: #1e3a6e transparent; }
+    body.dark .en-panel::-webkit-scrollbar-thumb { background: #1e3a6e; }
+    .en-panel-label {
+      font-size: .7rem; font-weight: 700; color: var(--blue);
+      text-transform: uppercase; letter-spacing: .7px; margin-bottom: 9px;
+      display: flex; align-items: center; gap: 6px;
+      padding-bottom: 7px; border-bottom: 1px solid var(--chip-border);
+    }
+
+    /* Auto-detected Guided Panel */
+    .auto-guided-panel {
+      margin-top: 10px;
+      border: 1.5px solid var(--chip-border);
+      border-radius: 12px; overflow: hidden;
+      animation: fadeUp .25s ease;
+    }
+    .agp-header {
+      background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+      color: #ffffff; padding: 9px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .agp-header-left { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+    .agp-cat-icon { font-size: 1.1rem; flex-shrink: 0; }
+    .agp-cat-label {
+      font-size: .8rem; font-weight: 600; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    .agp-cat-sub { font-size: .7rem; opacity: .82; }
+    .agp-dismiss {
+      background: rgba(255,255,255,.2); border: none; color: #fff;
+      border-radius: 50%; width: 22px; height: 22px; font-size: .8rem;
+      cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    }
+    .agp-body { background: var(--surface); padding: 12px 14px; }
+    .agp-platform-label { font-size: .74rem; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; }
+    .agp-platform-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .plt-btn {
+      border: none; border-radius: 8px; padding: 5px 10px;
+      font-size: .74rem; font-weight: 700; cursor: pointer; color: #fff;
+      transition: opacity .15s, transform .1s;
+    }
+    .plt-btn:hover { opacity: .85; transform: translateY(-1px); }
+    .agp-solution-area {
+      margin-top: 10px; padding: 11px 13px;
+      background: #f5f5f5; border-radius: 8px;
+      font-size: .83rem; line-height: 1.7; color: var(--text);
+      display: none;
+      border-left: 3px solid var(--blue);
+    }
+    body.dark .agp-solution-area { background: #0a1220; }
+    .agp-solution-area.visible { display: block; animation: fadeUp .22s ease; }
+    .agp-open-tree {
+      margin-top: 10px;
+      background: none; border: 1.5px solid var(--chip-border);
+      color: var(--blue); border-radius: 20px; padding: 5px 14px;
+      font-size: .76rem; font-weight: 600; cursor: pointer;
+      transition: background .15s;
+    }
+    .agp-open-tree:hover { background: var(--blue-l); }
+
+    /* RIGHT FAQ PANEL */
+    .faq-panel {
+      width: var(--faq-w); background: var(--faq-bg);
+      border-left: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      flex-shrink: 0; min-height: 0; overflow: hidden;
+    }
+    .faq-header {
+      padding: 13px 14px 11px; font-size: .88rem; font-weight: 700; color: var(--blue);
+      border-bottom: 2px solid var(--border);
+      display: flex; align-items: center; gap: 8px;
+      flex-shrink: 0; background: var(--faq-bg);
+    }
+    .faq-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 10px 18px; display: flex; flex-direction: column; gap: 7px; scrollbar-width: thin; }
+    .faq-item { border: 1px solid var(--border); border-radius: 10px; }
+    .faq-item:hover { border-color: #888888; }
+    .faq-item.open  { border-color: #333333; }
+    body.dark .faq-item:hover { border-color: #1e3a6e; }
+    body.dark .faq-item.open  { border-color: #2563eb; }
+    .faq-q {
+      padding: 10px 12px; font-size: .8rem; font-weight: 600; color: var(--text);
+      cursor: pointer; display: flex; justify-content: space-between;
+      align-items: flex-start; gap: 8px; background: var(--faq-q-bg);
+      border-radius: 10px; user-select: none; line-height: 1.45;
+    }
+    .faq-item.open .faq-q { background: var(--faq-open-q); color: var(--blue-d); border-radius: 10px 10px 0 0; }
+    .faq-q-text { flex: 1; }
+    .faq-arr { font-size: .62rem; color: var(--text-faint); flex-shrink: 0; margin-top: 3px; transition: transform .25s; }
+    .faq-item.open .faq-arr { transform: rotate(180deg); color: var(--blue); }
+    .faq-a {
+      max-height: 0; overflow: hidden; padding: 0 12px;
+      font-size: .79rem; color: var(--text-muted); line-height: 1.72;
+      transition: max-height .3s cubic-bezier(.4,0,.2,1), padding .25s;
+    }
+    .faq-item.open .faq-a { max-height: 200px; overflow-y: auto; padding: 11px 12px 13px; border-top: 1px solid var(--border); }
+    .faq-a a { color: var(--blue); word-break: break-all; }
+
+    /* Profile Modal */
+    .modal-overlay {
+      position: fixed; inset: 0; background: var(--modal-overlay);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 200; opacity: 0; pointer-events: none; transition: opacity .2s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: var(--modal-bg); border-radius: 18px; padding: 32px 36px;
+      width: 100%; max-width: 400px; box-shadow: 0 20px 60px rgba(0,0,0,.25);
+      animation: modalIn .22s ease; color: var(--text);
+    }
+    @keyframes modalIn { from{transform:scale(.95);opacity:0;} to{transform:scale(1);opacity:1;} }
+    .modal-title { font-size: 1.1rem; font-weight: 700; color: var(--blue); margin-bottom: 6px; display: flex; align-items: center; gap: 10px; }
+    .modal-subtitle { font-size: .82rem; color: var(--text-muted); margin-bottom: 24px; }
+    .modal label { display: block; font-size: .82rem; font-weight: 600; color: var(--text-muted); margin-bottom: 5px; }
+    .modal input[type="text"], .modal input[type="password"] {
+      width: 100%; padding: 10px 13px; border: 1.5px solid var(--input-border);
+      border-radius: 10px; font-size: .9rem; font-family: inherit; outline: none;
+      background: var(--input-bg); color: var(--text); margin-bottom: 14px;
+    }
+    .modal input:focus { border-color: var(--blue); }
+    .modal-section-title { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; color: var(--text-faint); margin: 14px 0 10px; }
+    .modal-divider { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+    .modal-info { background: var(--chip-bg); border-radius: 8px; padding: 10px 13px; font-size: .84rem; color: var(--text-muted); margin-bottom: 14px; }
+    .modal-info strong { color: var(--text); }
+    .btn-modal-save {
+      width: 100%; padding: 11px;
+      background: linear-gradient(135deg, #111111, #000000);
+      color: #ffffff; border: none; border-radius: 10px;
+      font-size: .93rem; font-weight: 600; cursor: pointer; margin-top: 4px;
+    }
+    .btn-modal-save:hover { opacity: .9; }
+    .btn-modal-save:disabled { opacity: .5; cursor: default; }
+    .btn-modal-close {
+      width: 100%; padding: 9px; background: none; border: 1.5px solid var(--border);
+      color: var(--text-muted); border-radius: 10px; font-size: .88rem; cursor: pointer; margin-top: 8px;
+    }
+    .btn-modal-close:hover { border-color: var(--blue); color: var(--blue); }
+    .modal-msg { border-radius: 8px; padding: 9px 12px; font-size: .82rem; margin-bottom: 12px; display: none; }
+    .modal-msg.error   { background: #fff0f0; color: #cc0000; }
+    .modal-msg.success { background: #f0fff4; color: #166534; }
+    body.dark .modal-msg.error   { background: #1c0507; color: #f87171; }
+    body.dark .modal-msg.success { background: #052e16; color: #4ade80; }
+
+    /* GUIDED TREE MODAL */
+    .tree-overlay {
+      position: fixed; inset: 0; background: var(--modal-overlay);
+      z-index: 300; display: flex; align-items: stretch; justify-content: flex-end;
+      opacity: 0; pointer-events: none; transition: opacity .25s;
+    }
+    .tree-overlay.open { opacity: 1; pointer-events: all; }
+    .tree-panel {
+      width: 520px; max-width: 100%;
+      background: var(--modal-bg); display: flex; flex-direction: column;
+      box-shadow: -8px 0 40px rgba(0,0,0,.18);
+      transform: translateX(40px); transition: transform .28s cubic-bezier(.4,0,.2,1);
+      overflow: hidden;
+    }
+    .tree-overlay.open .tree-panel { transform: translateX(0); }
+    .tree-hdr {
+      background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+      color: #ffffff; padding: 14px 18px;
+      display: flex; align-items: flex-start; gap: 10px; flex-shrink: 0;
+    }
+    .tree-hdr-main { flex: 1; }
+    .tree-hdr-title { font-size: 1rem; font-weight: 700; margin-bottom: 2px; }
+    .tree-hdr-sub { font-size: .74rem; opacity: .82; }
+    .tree-close-btn {
+      background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3);
+      color: #fff; border-radius: 50%; width: 30px; height: 30px; font-size: 14px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .tree-close-btn:hover { background: rgba(255,255,255,.3); }
+    .tree-breadcrumb {
+      padding: 8px 18px; background: rgba(255,255,255,.08);
+      border-bottom: 1px solid rgba(255,255,255,.15);
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      font-size: .74rem; color: rgba(255,255,255,.8); flex-shrink: 0;
+      min-height: 36px;
+    }
+    .bc-item { display: flex; align-items: center; gap: 6px; }
+    .bc-link { cursor: pointer; text-decoration: underline; text-underline-offset: 2px; color: rgba(255,255,255,.9); }
+    .bc-link:hover { color: #fff; }
+    .bc-sep { opacity: .5; }
+    .bc-current { font-weight: 600; color: #fff; }
+    .tree-body {
+      flex: 1; min-height: 0; overflow-y: auto; padding: 18px;
+      display: flex; flex-direction: column; gap: 14px;
+      scrollbar-width: thin; scrollbar-color: #cccccc transparent;
+    }
+    body.dark .tree-body { scrollbar-color: #1e2d45 transparent; }
+    .tree-step-title { font-size: .88rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 2px; }
+    .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .cat-card {
+      border: 2px solid var(--border); border-radius: 14px; padding: 14px 12px;
+      cursor: pointer; transition: all .18s; background: var(--surface);
+      display: flex; flex-direction: column; gap: 6px; align-items: flex-start;
+    }
+    .cat-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,.1); }
+    .cat-card-icon { font-size: 1.6rem; line-height: 1; }
+    .cat-card-name { font-size: .82rem; font-weight: 700; color: var(--text); line-height: 1.3; }
+    .cat-card-desc { font-size: .72rem; color: var(--text-muted); line-height: 1.4; }
+    .cat-card-full { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 12px; }
+    .cat-card-full .cat-card-icon { font-size: 1.3rem; }
+    .plt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .plt-tile {
+      border: none; border-radius: 12px; padding: 12px 8px;
+      cursor: pointer; color: #fff; font-size: .78rem; font-weight: 700;
+      transition: opacity .15s, transform .12s;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .plt-tile:hover { opacity: .85; transform: translateY(-2px); }
+    .plt-tile-abbr { font-size: 1.1rem; font-weight: 800; }
+    .tree-back-btn {
+      display: flex; align-items: center; gap: 6px;
+      background: none; border: 1.5px solid var(--border); color: var(--text-muted);
+      border-radius: 20px; padding: 6px 14px; font-size: .8rem;
+      cursor: pointer; align-self: flex-start;
+      transition: border-color .15s, color .15s;
+    }
+    .tree-back-btn:hover { border-color: var(--blue); color: var(--blue); }
+    .tree-solution { border: 2px solid #333333; border-radius: 14px; overflow: hidden; flex-shrink: 0; }
+    body.dark .tree-solution { border-color: #1e3a6e; }
+    .tree-sol-hdr {
+      background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+      color: #ffffff; padding: 11px 16px;
+      display: flex; align-items: center; gap: 10px;
+      font-size: .88rem; font-weight: 700;
+    }
+    .tree-sol-body {
+      padding: 14px 16px; background: var(--surface);
+      font-size: .84rem; line-height: 1.75; color: var(--text);
+      max-height: 320px; overflow-y: auto;
+    }
+    .tree-sol-body a { color: #111111; }
+    body.dark .tree-sol-body a { color: #60a5fa; }
+    .tree-sol-body strong { color: var(--blue); }
+    .tree-restart {
+      margin-top: 10px; padding: 9px 20px;
+      background: var(--blue); color: #fff; border: none;
+      border-radius: 20px; font-size: .82rem; font-weight: 600;
+      cursor: pointer; transition: background .18s;
+    }
+    .tree-restart:hover { background: var(--blue-d); }
+
+    /* ADDED: Suggest-Improvement Feedback Modal */
+    .fb-modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: var(--modal-overlay);
+      z-index: 1000; align-items: center; justify-content: center;
+    }
+    .fb-modal-overlay.open { display: flex; }
+    .fb-modal {
+      background: var(--modal-bg); border-radius: 14px;
+      padding: 24px 26px; max-width: 520px; width: 90%;
+      box-shadow: 0 12px 40px rgba(0,0,0,.35);
+      animation: fadeUp .22s ease;
+    }
+    .fb-modal h3 { font-size: 1rem; margin-bottom: 6px; color: var(--text); }
+    .fb-modal p  { font-size: .82rem; color: var(--text-muted); margin-bottom: 14px; }
+    .fb-modal label {
+      display: block; font-size: .78rem; font-weight: 600;
+      color: var(--text-muted); margin-bottom: 5px;
+    }
+    .fb-modal textarea {
+      width: 100%; border: 1.5px solid var(--input-border);
+      border-radius: 10px; padding: 10px 13px;
+      font-size: .88rem; font-family: inherit; resize: vertical;
+      min-height: 90px; background: var(--input-bg); color: var(--text);
+      outline: none; transition: border-color .2s;
+    }
+    .fb-modal textarea:focus { border-color: var(--blue); }
+    .fb-modal-actions {
+      display: flex; gap: 9px; margin-top: 16px; justify-content: flex-end;
+    }
+    .btn-fb-cancel {
+      background: var(--chip-bg); border: 1.5px solid var(--chip-border);
+      color: var(--text-muted); border-radius: 20px;
+      padding: 7px 18px; font-size: .84rem; cursor: pointer;
+    }
+    .btn-fb-submit {
+      background: var(--blue); color: #fff; border: none;
+      border-radius: 20px; padding: 7px 20px;
+      font-size: .84rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-fb-submit:hover { opacity: .88; }
+    .btn-fb-submit:disabled { opacity: .5; cursor: default; }
+  </style>
+</head>
+<body>
+
+<!-- PROFILE MODAL -->
+<div class="modal-overlay" id="profile-modal">
+  <div class="modal">
+    <div class="modal-title">Profile Settings</div>
+    <div class="modal-subtitle">Manage your account details</div>
+    <div class="modal-msg" id="modal-msg"></div>
+    <div class="modal-info"><strong>Email:</strong> {{ user_email }}</div>
+    <div class="modal-section-title">Display Name</div>
+    <label>Name shown in header</label>
+    <input type="text" id="profile-name" placeholder="Your display name" value="{{ user_name }}" autocomplete="name"/>
+    <hr class="modal-divider"/>
+    <div class="modal-section-title">Change Password</div>
+    <label>New password (min. 8 characters)</label>
+    <input type="password" id="profile-pwd" placeholder="Leave blank to keep current"/>
+    <label>Confirm new password</label>
+    <input type="password" id="profile-pwd2" placeholder="Repeat new password"/>
+    <button class="btn-modal-save" id="modal-save-btn" onclick="saveProfile()">Save Changes</button>
+    <button class="btn-modal-close" onclick="closeProfileModal()">Cancel</button>
+  </div>
+</div>
+
+<!-- GUIDED TREE MODAL -->
+<div class="tree-overlay" id="tree-overlay" onclick="handleTreeOverlayClick(event)">
+  <div class="tree-panel" id="tree-panel">
+    <div class="tree-hdr">
+      <div class="tree-hdr-main">
+        <div class="tree-hdr-title">🧭 Guided Solutions</div>
+        <div class="tree-hdr-sub"></div>
+      </div>
+      <button class="tree-close-btn" onclick="closeGuidedTree()" title="Close">✕</button>
+    </div>
+    <div class="tree-breadcrumb" id="tree-breadcrumb"></div>
+    <div class="tree-body" id="tree-body"></div>
+  </div>
+</div>
+
+<!-- ADDED: Suggest-Improvement Feedback Modal -->
+<div class="fb-modal-overlay" id="fb-modal-overlay"
+     onclick="if(event.target===this)closeFbModal()">
+  <div class="fb-modal">
+    <h3>✏️ Suggest a Better Answer</h3>
+    <p>Your suggestion helps improve future responses. Edit the bot's answer or write your own improved version.</p>
+    <label for="fb-original-box">🤖 Bot's Response (editable):</label>
+    <textarea id="fb-original-box" rows="3"
+              placeholder="The bot's original answer will appear here..."></textarea>
+    <label for="fb-suggest-box" style="margin-top:12px">
+      💡 Your Improved Answer:
+    </label>
+    <textarea id="fb-suggest-box" rows="4"
+              placeholder="Type your suggested answer here..."></textarea>
+    <div class="fb-modal-actions">
+      <button class="btn-fb-cancel" onclick="closeFbModal()">Cancel</button>
+      <button class="btn-fb-submit" id="fb-submit-btn"
+              onclick="submitFbSuggestion()">Submit Suggestion</button>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="hdr-left">
+    <div class="hdr-icon">👩🏻‍💻</div>
+    <div>
+      <div class="hdr-title">Cyber காவலன்</div>
+      <div class="hdr-sub">உங்கள் நம்பிக்கைக்குரிய தமிழ் இணைய பாதுகாப்பு துணை</div>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <div class="lang-toggle" title="Output language">
+      <button class="lang-btn active" data-lang="ta"  onclick="setLang('ta',this)">த</button>
+      <button class="lang-btn"        data-lang="si"  onclick="setLang('si',this)">සිං</button>
+    </div>
+    <button class="dark-toggle" id="dark-toggle" onclick="toggleDark()">🌙</button>
+    <div class="user-badge" onclick="openProfileModal()">
+      👤 <span id="hdr-user-label">{{ user_name if user_name else user_email }}</span>
+    </div>
+    <button class="btn-logout" onclick="logout()">Sign Out</button>
+  </div>
+</header>
+
+<!-- 3-COLUMN LAYOUT -->
+<div class="layout">
+
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-label">Menu</div>
+
+    <button class="nav-btn" id="btn-guided" onclick="openGuidedTree()">
+      <span class="icon">🧭</span> Guided Solutions
+    </button>
+
+    <button class="nav-btn" onclick="openQuickFeedback()">
+      <span class="icon">⭐</span> Quick Feedback
+    </button>
+
+    <button class="nav-btn" onclick="viewHistory()">
+      <span class="icon">📜</span> View History
+    </button>
+
+    <hr class="sidebar-divider"/>
+
+    <button class="nav-btn" onclick="downloadReport()">
+      <span class="icon">📥</span> Create Report
+    </button>
+
+    <button class="nav-btn" onclick="clearConversation()">
+      <span class="icon">🗑️</span> Clear Chat
+    </button>
+  </aside>
+
+  <!-- CENTER CHAT -->
+  <div class="chat-panel">
+    <div id="chat-area">
+      <div class="welcome-card">
+        <div class="emoji">🛡️</div>
+        <h2>வணக்கம்!</h2>
+        <p>தமிழ், English அல்லது Tanglish ல் <strong>இணையப் பாதுகாப்பு</strong> தொடர்பான கேள்விகளுக்கு உதவ நான் இங்கே இருக்கிறேன்.</p>
+        <div class="chips">
+          <div class="chip" onclick="sendChip(this)">சைபர் அச்சுறுத்தல் என்றால் என்ன?</div>
+          <div class="chip" onclick="sendChip(this)">How to report a hacked account?</div>
+          <div class="chip" onclick="sendChip(this)">Facebook la yaaravadhu disturb pannina enna seiyanum?</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="input-bar">
+      <textarea id="user-input" rows="1"
+        placeholder="Type your question… (any language)"
+        onkeydown="handleKey(event)"
+        oninput="autoResize(this)"></textarea>
+      <button id="send-btn" onclick="sendMessage()" title="Send">➤</button>
+    </div>
+  </div>
+
+  <!-- RIGHT FAQ PANEL -->
+  <aside class="faq-panel">
+    <div class="faq-header">FAQs</div>
+    <div class="faq-scroll" id="faq-list"></div>
+  </aside>
+
+</div><!-- /layout -->
+
+<script>
+// =============================================================
+// DARK MODE
+// =============================================================
+function applyDark(on) {
+  document.body.classList.toggle('dark', on);
+  document.getElementById('dark-toggle').textContent = on ? '☀️' : '🌙';
+  localStorage.setItem('cm_dark', on ? '1' : '0');
+}
+function toggleDark() { applyDark(!document.body.classList.contains('dark')); }
+(function() { if (localStorage.getItem('cm_dark') === '1') applyDark(true); })();
+
+// =============================================================
+// LANGUAGE TOGGLE
+// =============================================================
+let currentOutputLang = localStorage.getItem('cm_lang') || 'ta';
+(function() {
+  const saved = localStorage.getItem('cm_lang');
+  if (saved) {
+    const btn = document.querySelector(`.lang-btn[data-lang="${saved}"]`);
+    if (btn) {
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+  }
+})();
+function setLang(code, btn) {
+  currentOutputLang = code;
+  localStorage.setItem('cm_lang', code);
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function getTreeLang() {
+  if (currentOutputLang === 'ta' || currentOutputLang === 'tan') return 'ta';
+  if (currentOutputLang === 'si' || currentOutputLang === 'sin') return 'si';
+  return 'en';
+}
+
+// =============================================================
+// PROFILE MODAL
+// =============================================================
+function openProfileModal() {
+  document.getElementById('profile-modal').classList.add('open');
+  document.getElementById('modal-msg').style.display = 'none';
+  document.getElementById('profile-pwd').value = '';
+  document.getElementById('profile-pwd2').value = '';
+}
+function closeProfileModal() { document.getElementById('profile-modal').classList.remove('open'); }
+document.getElementById('profile-modal').addEventListener('click', function(e) { if(e.target===this) closeProfileModal(); });
+
+async function saveProfile() {
+  const name = document.getElementById('profile-name').value.trim();
+  const pwd  = document.getElementById('profile-pwd').value;
+  const pwd2 = document.getElementById('profile-pwd2').value;
+  const btn  = document.getElementById('modal-save-btn');
+  if (pwd && pwd !== pwd2) { showModalMsg('error','Passwords do not match.'); return; }
+  if (pwd && pwd.length < 8) { showModalMsg('error','Password must be at least 8 characters.'); return; }
+  if (!name && !pwd) { showModalMsg('error','Nothing to update.'); return; }
+  btn.disabled = true; btn.textContent = 'Saving…';
+  const body = {};
+  if (name) body.display_name = name;
+  if (pwd)  body.new_password = pwd;
+  try {
+    const r = await fetch('/profile/update', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+    const d = await r.json();
+    if (r.ok) {
+      showModalMsg('success', '✅ ' + (d.message || 'Profile updated!'));
+      if (name) document.getElementById('hdr-user-label').textContent = name;
+      setTimeout(() => closeProfileModal(), 1500);
+    } else { showModalMsg('error', d.error || 'Update failed.'); }
+  } catch(e) { showModalMsg('error','Network error.'); }
+  btn.disabled = false; btn.textContent = 'Save Changes';
+}
+function showModalMsg(type, text) {
+  const m = document.getElementById('modal-msg');
+  m.className = 'modal-msg ' + type; m.textContent = text; m.style.display = 'block';
+}
+
+// =============================================================
+// FAQ DATA
+// =============================================================
+const FAQS = [
+  { q:"என் Facebook கணக்கு ஹேக் செய்யப்பட்டால் என்ன செய்ய வேண்டும்?", a:"முதலில் 'Forgot Password' மூலம் கணக்கை மீட்டெடுக்க முயற்சிக்கவும். முடியாவிட்டால் Facebook Help Center மூலம் report செய்யவும். பின்னர் Two-Factor Authentication enable செய்யவும்." },
+  { q:"போலி Facebook கணக்கை எப்படி புகார் செய்யலாம்?", a:"அந்த profile-க்கு சென்று → மூன்று புள்ளிகள் → 'Report' → 'Pretending to be someone' என்பதை தேர்வு செய்யவும்." },
+  { q:"என்னை யாரோ Facebook-ல் தொந்தரவு செய்கிறார்கள். என்ன செய்ய வேண்டும்?", a:"அந்த நபரை Block செய்யவும். அவர்களின் messages மற்றும் posts-ஐ Report செய்யவும். ஆதாரங்களை (screenshots) சேமித்து வைக்கவும்." },
+  { q:"என் தனிப்பட்ட புகைப்படங்களை யாரோ பகிர்ந்தால் என்ன செய்யலாம்?", a:"அந்த post-ஐ உடனே Report செய்யவும். ஆதாரங்களை சேமிக்கவும். தேவையானால் Hithawathi அல்லது Police-ஐ தொடர்பு கொள்ளவும்." },
+  { q:"Facebook-ல் பாதுகாப்பாக இருக்க என்ன செய்ய வேண்டும்?", a:"Strong password பயன்படுத்தவும். Two-factor authentication enable செய்யவும். Privacy settings சரியாக அமைக்கவும்." },
+  { q:"அறியாத link-களை click செய்தால் என்ன ஆபத்து?", a:"அவை phishing links ஆக இருக்கலாம். உங்கள் password அல்லது personal தகவல் திருடப்படலாம். எப்போதும் verify செய்யாமல் click செய்ய வேண்டாம்." },
+  { q:"Cyber harassment என்றால் என்ன?", a:"Online மூலம் ஒருவரை தொந்தரவு செய்தல், மிரட்டல் அல்லது அவமதித்தல் cyber harassment ஆகும்." },
+  { q:"என்ன ஆதாரங்களை சேமிக்க வேண்டும்?", a:"Screenshots, chat messages, profile links போன்ற அனைத்தையும் timestamp உடன் சேமிக்கவும்." }
+];
+
+// =============================================================
+// GUIDED SOLUTION DATA
+// =============================================================
+const PLATFORM_LINKS = {
+  "Fake account / impersonation": {
+    "Facebook":"https://www.hithawathi.lk/help-centre/social-media/facebook/how-do-you-report-an-account-for-impersonation-2/","Instagram":"https://www.hithawathi.lk/help-centre/social-media/instagram/how-do-you-report-a-fake-account-impersonating-you-pretending-to-be-you-on-instagram/","LinkedIn":"https://www.hithawathi.lk/help-centre/social-media/linkedin/how-do-you-report-a-fake-profile-on-linkedin/","Messenger":"https://www.hithawathi.lk/help-centre/social-media/messenger/reporting/","Telegram":"https://www.hithawathi.lk/help-centre/social-media/telegram/reportingontelegram/","TikTok":"https://www.hithawathi.lk/help-centre/social-media/how-to-report-fake-impersonating-accounts-on-tiktok/","Viber":"https://www.hithawathi.lk/help-centre/social-media/viber/reporting-on-viber/","WhatsApp":"https://www.hithawathi.lk/help-centre/social-media/whatsapp/reporting-on-whatsapp/","X (Twitter)":"https://www.hithawathi.lk/help-centre/social-media/twitter/how-do-you-report-an-impersonation-violation-fake-account-on-twitter/",
+  },
+  "False News / Hate Speech / Misuse of Photos, Videos & Information": {
+    "Facebook":"https://www.hithawathi.lk/help-centre/social-media/facebook/reporting-a-privacy-violation/","Instagram":"https://www.hithawathi.lk/help-centre/social-media/instagram/how-do-you-report-a-post-or-profile-for-abuse-or-spam-on-instagram/","LinkedIn":"https://www.hithawathi.lk/help-centre/social-media/linkedin/how-do-you-report-inaccurate-information-on-another-members-profile-on-linkedin/","Messenger":"https://www.hithawathi.lk/help-centre/social-media/messenger/reporting/","Telegram":"https://www.hithawathi.lk/help-centre/social-media/telegram/reportingontelegram/","TikTok":"https://www.hithawathi.lk/help-centre/social-media/tiktok-en/how-to-report-inappropriate-content-on-tiktok/","Viber":"https://www.hithawathi.lk/help-centre/social-media/viber/reporting-on-viber/","WhatsApp":"https://www.hithawathi.lk/help-centre/social-media/whatsapp/reporting-on-whatsapp/","X (Twitter)":"https://www.hithawathi.lk/help-centre/social-media/twitter/how-do-you-file-a-report-when-a-tweet-is-abusive/",
+  },
+  "Hacked account": {
+    "Facebook":"https://www.hithawathi.lk/help-centre/social-media/facebook/you-think-your-account-was-hacked-or-someone-is-using-it-without-your-permission/","Instagram":"https://www.hithawathi.lk/help-centre/social-media/instagram/do-you-think-your-instagram-account-has-been-hacked/","LinkedIn":"https://www.hithawathi.lk/help-centre/social-media/linkedin/how-do-you-report-a-hacked-account-on-linkedin/","Messenger":"https://www.hithawathi.lk/help-centre/social-media/messenger/reporting/","Telegram":"https://www.hithawathi.lk/help-centre/social-media/telegram/reportingontelegram/","TikTok":"https://www.hithawathi.lk/help-centre/social-media/tiktok-en/if-your-tiktok-account-is-hacked/","Viber":"https://www.hithawathi.lk/help-centre/social-media/viber/reporting-on-viber/","WhatsApp":"https://www.hithawathi.lk/help-centre/social-media/whatsapp/whatsapp-hacking/","X (Twitter)":"https://www.hithawathi.lk/help-centre/social-media/twitter/is-your-twitter-account-hacked/",
+  }
+};
+
+const T = {
+  en: {
+    under18Msg:`<strong>Please contact the Child Helpline:</strong><br/><br/>National Child Protection Authority (NCPA)<br/>📞 <a href="tel:1929">1929</a> (free, 24/7)<br/>📧 <a href="mailto:ncpa@childprotection.gov.lk">ncpa@childprotection.gov.lk</a>`,
+    issues:["Addiction","Fake account / impersonation","False News / Hate Speech / Misuse of Photos, Videos & Information","Hacked account","Only Threat / Blackmail","Phishing / Scam","Other"],
+    addictionMsg:`<strong>Please contact a mental health professional:</strong><br/><br/><strong>Mental Health Hotline:</strong> 📞 <a href="tel:1926">1926</a><br/>📧 <a href="mailto:info@nimh.health.gov.lk">info@nimh.health.gov.lk</a><br/><br/><strong>Sumithrayo:</strong> 📞 011 268 2535`,
+    threatMsg:(p)=>`<strong>Report any blackmail / threat:</strong><br/><br/>${p}<br/><br/><strong>Online blackmail — CCID:</strong><br/>📞 011 238 1045 | 📧 <a href="mailto:dir.ccid@police.gov.lk">dir.ccid@police.gov.lk</a>`,
+    phishingMsg:(p)=>`<strong>If scammed online or offline, report to:</strong><br/><br/>${p}<br/><br/><strong>Online scams — CCID:</strong><br/>📞 011 238 1045 | 📧 <a href="mailto:dir.ccid@police.gov.lk">dir.ccid@police.gov.lk</a>`,
+    otherMsg:(h)=>`<strong>👩 Women / child harassment:</strong><br/>Bureau for Prevention of Abuse: 📞 109 / 011 244 4444<br/><br/>Women In Need (WIN): 📞 077 5676555<br/><br/><strong>🧠 Mental health:</strong> 📞 <a href="tel:1926">1926</a> | Sumithrayo: 011 268 2535<br/><br/><strong>💬 Other — contact Hithawathi:</strong><br/>${h}`,
+    opt1Label:"Option 1 – Report &amp; Remove",opt2Label:"Option 2 – Legal Action",
+    imoTip:"Email Imo support: <a href='mailto:feedback@imo.im'>feedback@imo.im</a>",
+    otherPlatformTip:(h)=>`Search <a href="https://www.hithawathi.lk/help-centre/social-media/" target="_blank">hithawathi.lk/help-centre/social-media/</a> for your platform.<br/><br/>${h}`,
+    guideTip:(url,h)=>`Step-by-step guide:<br/><a href="${url}" target="_blank">${url}</a><br/><br/>If basic reporting fails:<br/>${h}`,
+    legalNote:`<br/><br/><em>⚠️ Planning legal action? Do NOT remove the content — it is evidence.</em>`,
+    policeLabel:`<strong>🚔 Sri Lanka Police</strong><br/>Emergency: <a href="tel:119">119</a> / <a href="tel:118">118</a><br/>CCID: 011 238 1045`,
+    hithawathiLabel:`<strong>📞 Hithawathi Helpline</strong><br/>📞 <a href="tel:+94114216062">+94 11 421 6062</a><br/>WhatsApp/Viber: <a href="tel:+94777711199">+94 77 771 1199</a><br/><em>Mon–Fri 8:30am–5pm | Sat 8:30am–12:30pm</em>`,
+    platformPrompt:"Select the social media platform involved:",
+    ageYes:"✅ Yes, I am 18 or older",ageNo:"❌ No, I am under 18",
+  },
+  ta: {
+    under18Msg:`<strong>குழந்தைகள் உதவி எண்ணை தொடர்பு கொள்ளவும்:</strong><br/><br/>தேசிய குழந்தை பாதுகாப்பு ஆணையம் (NCPA)<br/>📞 <a href="tel:1929">1929</a> (இலவசம், 24/7)`,
+    issues:["போதை / அடிமையாதல்","போலி கணக்கு / ஆள்மாறாட்டம்","தவறான செய்திகள் / வெறுப்பு பேச்சு / படங்கள் & வீடியோக்களின் தவறான பயன்பாடு","ஹேக் செய்யப்பட்ட கணக்கு","மிரட்டல் / மிரட்டி பணம் பறித்தல்","ஃபிஷிங் / மோசடி","மற்றவை"],
+    addictionMsg:`<strong>மனநல நிபுணரை தொடர்பு கொள்ளவும்:</strong><br/><br/>📞 <a href="tel:1926">1926</a><br/>📧 <a href="mailto:info@nimh.health.gov.lk">info@nimh.health.gov.lk</a><br/><br/>சுமித்ராயோ: 📞 011 268 2535`,
+    threatMsg:(p)=>`<strong>மிரட்டல் / மிரட்டி பணம் பறித்தலை புகாரளிக்கவும்:</strong><br/><br/>${p}<br/><br/>CCID: 📞 011 238 1045`,
+    phishingMsg:(p)=>`<strong>மோசடி செய்யப்பட்டால் புகாரளிக்கவும்:</strong><br/><br/>${p}<br/><br/>CCID: 📞 011 238 1045`,
+    otherMsg:(h)=>`<strong>👩 பெண்கள் / குழந்தைகளுக்கு எதிரான துன்புறுத்தல்:</strong><br/>📞 109 / 011 244 4444<br/><br/>மனநல உதவி: 📞 <a href="tel:1926">1926</a><br/><br/><strong>💬 இதயவதியை தொடர்பு கொள்ளவும்:</strong><br/>${h}`,
+    opt1Label:"விருப்பம் 1 – புகாரளித்து நீக்கவும்",opt2Label:"விருப்பம் 2 – சட்ட நடவடிக்கை",
+    imoTip:"Imo ஆதரவை தொடர்பு கொள்ளவும்: <a href='mailto:feedback@imo.im'>feedback@imo.im</a>",
+    otherPlatformTip:(h)=>`<a href="https://www.hithawathi.lk/help-centre/social-media/" target="_blank">hithawathi.lk/help-centre/social-media/</a><br/><br/>${h}`,
+    guideTip:(url,h)=>`படிப்படியான வழிகாட்டி:<br/><a href="${url}" target="_blank">${url}</a><br/><br/>${h}`,
+    legalNote:`<br/><br/><em>⚠️ சட்ட நடவடிக்கை எடுக்க திட்டமிட்டால் உள்ளடக்கத்தை நீக்காதீர்கள்.</em>`,
+    policeLabel:`<strong>🚔 இலங்கை பொலிஸ்</strong><br/>அவசர: <a href="tel:119">119</a> / <a href="tel:118">118</a><br/>CCID: 011 238 1045`,
+    hithawathiLabel:`<strong>📞 இதயவதி உதவி எண்</strong><br/>📞 <a href="tel:+94114216062">+94 11 421 6062</a><br/>WhatsApp/Viber: <a href="tel:+94777711199">+94 77 771 1199</a>`,
+    platformPrompt:"சம்பந்தப்பட்ட சமூக வலைத்தளத்தை தேர்ந்தெடுக்கவும்:",
+    ageYes:"✅ ஆம், என் வயது 18 அல்லது அதிகம்",ageNo:"❌ இல்லை, என் வயது 18க்கும் குறைவு",
+  },
+  si: {
+    under18Msg:`<strong>ළමා සහාය දුරකථනය අමතන්න:</strong><br/><br/>ජාතික ළමා ආරක්ෂණ අධිකාරිය (NCPA)<br/>📞 <a href="tel:1929">1929</a> (නොමිලේ, 24/7)`,
+    issues:["ඇබ්බැහිවීම","ව්‍යාජ ගිණුම / අනන්‍යතා සොරකම","බොරු පුවත් / වෛරී කථා / ඡායාරූප අවභාවිතය","හැක් කළ ගිණුම","තර්ජනය / කප්පම් ගැනීම","තතුබෑම / වංචාව","වෙනත්"],
+    addictionMsg:`<strong>මානසික සෞඛ්‍ය විශේෂඥයෙකු සම්බන්ධ කරගන්න:</strong><br/><br/>📞 <a href="tel:1926">1926</a>`,
+    threatMsg:(p)=>`<strong>තර්ජනයක් / කප්පම් ගැනීමක් වාර්තා කරන්න:</strong><br/><br/>${p}`,
+    phishingMsg:(p)=>`<strong>වංචාවක් වාර්තා කරන්න:</strong><br/><br/>${p}`,
+    otherMsg:(h)=>`<strong>💬 හිතවතී සම්බන්ධ කරගන්න:</strong><br/>${h}`,
+    opt1Label:"විකල්ප 1 – වාර්තා කර ඉවත් කරන්න",opt2Label:"විකල්ප 2 – නීතිමය ක්‍රියාමාර්ග",
+    imoTip:"Imo සහාය: <a href='mailto:feedback@imo.im'>feedback@imo.im</a>",
+    otherPlatformTip:(h)=>`<a href="https://www.hithawathi.lk/help-centre/social-media/" target="_blank">hithawathi.lk</a><br/>${h}`,
+    guideTip:(url,h)=>`<a href="${url}" target="_blank">${url}</a><br/><br/>${h}`,
+    legalNote:`<br/><br/><em>⚠️ නීතිමය ක්‍රියාමාර්ග ගැනීමට සැලසුම් කරන්නේ නම් අන්තර්ගතය ඉවත් නොකරන්න.</em>`,
+    policeLabel:`<strong>🚔 ශ්‍රී ලංකා පොලිසිය</strong><br/>📞 <a href="tel:119">119</a> | CCID: 011 238 1045`,
+    hithawathiLabel:`<strong>📞 හිතවතී</strong><br/>📞 <a href="tel:+94114216062">+94 11 421 6062</a><br/>WhatsApp: <a href="tel:+94777711199">+94 77 771 1199</a>`,
+    platformPrompt:"සමාජ මාධ්‍ය වේදිකාව තෝරන්න:",
+    ageYes:"✅ ඔව්, මට 18 හෝ ඊට වැඩි",ageNo:"❌ නැහැ, මට 18 ට අඩු",
+  }
+};
+
+const ISSUE_KEYS = ["Addiction","Fake account / impersonation","False News / Hate Speech / Misuse of Photos, Videos & Information","Hacked account","Only Threat / Blackmail","Phishing / Scam","Other"];
+const PLATFORMS  = ["Facebook","Imo","Instagram","LinkedIn","Messenger","Telegram","TikTok","Viber","WhatsApp","X (Twitter)","Other"];
+
+const CAT_META = {
+  "Hacked account":      { icon:"🔐", color:"#1565c0", bg:"#e3f2fd", desc:"Account access lost or compromised" },
+  "Fake account / impersonation": { icon:"👤", color:"#7b1fa2", bg:"#f3e5f5", desc:"Someone impersonating you online" },
+  "False News / Hate Speech / Misuse of Photos, Videos & Information": { icon:"📰", color:"#e65100", bg:"#fff3e0", desc:"Misinformation, hate speech, photo/video misuse" },
+  "Only Threat / Blackmail": { icon:"⚠️", color:"#c62828", bg:"#ffebee", desc:"Online threats or sextortion/blackmail" },
+  "Phishing / Scam":     { icon:"🎣", color:"#2e7d32", bg:"#e8f5e9", desc:"OTP fraud, fake links, financial scams" },
+  "Addiction":           { icon:"📱", color:"#5d4037", bg:"#efebe9", desc:"Internet / social media addiction" },
+  "Other":               { icon:"💬", color:"#546e7a", bg:"#f5f5f5", desc:"Other cyber safety concerns" },
+};
+
+const PLT_META = {
+  "Facebook":   { abbr:"FB",  color:"#1877F2" },
+  "Instagram":  { abbr:"IG",  color:"#C13584" },
+  "WhatsApp":   { abbr:"WA",  color:"#25D366" },
+  "Telegram":   { abbr:"TG",  color:"#2CA5E0" },
+  "TikTok":     { abbr:"TT",  color:"#010101" },
+  "LinkedIn":   { abbr:"LI",  color:"#0A66C2" },
+  "X (Twitter)":{ abbr:"X",   color:"#14171A" },
+  "Viber":      { abbr:"Vi",  color:"#7360F2" },
+  "Messenger":  { abbr:"Msg", color:"#0084FF" },
+  "Imo":        { abbr:"Imo", color:"#2196F3" },
+  "Other":      { abbr:"?",   color:"#78909c" },
+};
+
+const TERMINAL_ISSUES = new Set(["Addiction","Only Threat / Blackmail","Phishing / Scam","Other"]);
+
+function buildGuidedAnswer(issueKey, platform, lang='en') {
+  const t = T[lang] || T['en'];
+  const H = t.hithawathiLabel, P = t.policeLabel, LEGAL = t.legalNote;
+  const links = PLATFORM_LINKS[issueKey] || {};
+  let opt1;
+  if (platform === 'Imo')              opt1 = t.imoTip;
+  else if (platform === 'Other' || !links[platform]) opt1 = t.otherPlatformTip(H);
+  else                                 opt1 = t.guideTip(links[platform], H);
+  return `<strong>${t.opt1Label}</strong><br/>${opt1}<br/><br/><strong>${t.opt2Label}</strong><br/>${P}${LEGAL}`;
+}
+
+function getTerminalAnswer(issueKey, lang='en') {
+  const t = T[lang] || T['en'];
+  const H = t.hithawathiLabel, P = t.policeLabel;
+  switch (issueKey) {
+    case 'Addiction':          return t.addictionMsg;
+    case 'Only Threat / Blackmail': return t.threatMsg(P);
+    case 'Phishing / Scam':   return t.phishingMsg(P);
+    case 'Other':              return t.otherMsg(H);
+    default: return '';
+  }
+}
+
+// =============================================================
+// GUIDED TREE MODAL — state machine
+// =============================================================
+const treeState = { step: 'categories', lang: 'en', issue: null, issueDisplay: null };
+
+function openGuidedTree(preselectedIssue = null) {
+  treeState.lang = getTreeLang();
+  treeState.step = 'categories';
+  treeState.issue = null;
+  treeState.issueDisplay = null;
+  document.getElementById('btn-guided').classList.add('active');
+  document.getElementById('tree-overlay').classList.add('open');
+  if (preselectedIssue) {
+    renderTree();
+    setTimeout(() => selectTreeCategory(preselectedIssue), 60);
+  } else {
+    renderTree();
+  }
+}
+
+function closeGuidedTree() {
+  document.getElementById('tree-overlay').classList.remove('open');
+  document.getElementById('btn-guided').classList.remove('active');
+}
+
+function handleTreeOverlayClick(e) {
+  if (e.target === document.getElementById('tree-overlay')) closeGuidedTree();
+}
+
+function renderTree() {
+  updateBreadcrumb();
+  const body = document.getElementById('tree-body');
+  body.innerHTML = '';
+  if (treeState.step === 'categories') renderCategories(body);
+  else if (treeState.step === 'platforms') renderPlatforms(body);
+  else if (treeState.step === 'solution') renderSolution(body);
+}
+
+function updateBreadcrumb() {
+  const bc = document.getElementById('tree-breadcrumb');
+  const items = [];
+  const push = (label, step) => {
+    if (treeState.step === step) {
+      items.push(`<span class="bc-current">${label}</span>`);
+    } else if (canGoBack(step)) {
+      items.push(`<span class="bc-item"><span class="bc-link" onclick="goBackTo('${step}')">${label}</span></span>`);
+    }
+  };
+  push('Issue Type','categories');
+  if (treeState.step === 'platforms' || treeState.step === 'solution') {
+    items.push('<span class="bc-sep">›</span>');
+    if (treeState.step === 'solution' && !TERMINAL_ISSUES.has(treeState.issue)) {
+      push('Platform','platforms');
+      items.push('<span class="bc-sep">›</span>');
+      items.push('<span class="bc-current">Solution</span>');
+    } else {
+      push('Solution','solution');
+    }
+  }
+  bc.innerHTML = items.join('');
+}
+
+function canGoBack(step) {
+  const order = ['categories','platforms','solution'];
+  return order.indexOf(step) < order.indexOf(treeState.step);
+}
+function goBackTo(step) {
+  if (step === 'categories') { treeState.step='categories'; treeState.issue=null; }
+  else if (step === 'platforms') { treeState.step='platforms'; }
+  renderTree();
+}
+
+function renderCategories(body) {
+  const t = T[treeState.lang];
+  const issues = t.issues || T.en.issues;
+  let html = `<div class="tree-step-title">What's your issue?</div><div class="cat-grid">`;
+  ISSUE_KEYS.forEach((key, idx) => {
+    const meta = CAT_META[key] || { icon:'💬', color:'#546e7a', bg:'#f5f5f5', desc:'' };
+    const label = issues[idx] || key;
+    const fullWidth = key === 'Other' ? ' cat-card-full' : '';
+    html += `
+      <button class="cat-card${fullWidth}" onclick="selectTreeCategory('${key.replace(/'/g,"\\'")}',${idx})"
+        style="border-color:${meta.color}30;--cat-hover-border:${meta.color};">
+        <div class="cat-card-icon">${meta.icon}</div>
+        <div class="cat-card-name" style="color:${meta.color};">${esc(label)}</div>
+        <div class="cat-card-desc">${esc(meta.desc)}</div>
+      </button>`;
+  });
+  html += `</div>`;
+  body.innerHTML = html;
+  body.querySelectorAll('.cat-card').forEach(card => {
+    const color = card.style.getPropertyValue('--cat-hover-border') || '#1565c0';
+    card.addEventListener('mouseenter', () => card.style.borderColor = color);
+    card.addEventListener('mouseleave', () => card.style.borderColor = color + '30');
+  });
+}
+
+function selectTreeCategory(issueKey, issueIdx) {
+  treeState.issue = issueKey;
+  treeState.issueDisplay = (T[treeState.lang].issues || T.en.issues)[issueIdx !== undefined ? issueIdx : ISSUE_KEYS.indexOf(issueKey)] || issueKey;
+  if (TERMINAL_ISSUES.has(issueKey)) {
+    treeState.step = 'solution';
+  } else {
+    treeState.step = 'platforms';
+  }
+  renderTree();
+}
+
+function renderPlatforms(body) {
+  const t = T[treeState.lang];
+  const meta = CAT_META[treeState.issue] || {};
+  let html = `
+    <div class="tree-step-title">Select platform</div>
+    <p style="font-size:.82rem;color:var(--text-muted);margin-bottom:10px;">
+      Issue: <strong style="color:${meta.color||'var(--blue)'};">${meta.icon||''} ${esc(treeState.issueDisplay||treeState.issue)}</strong><br/>
+      ${t.platformPrompt||'Select the social media platform involved:'}
+    </p>
+    <div class="plt-grid">`;
+  PLATFORMS.forEach(plt => {
+    const pm = PLT_META[plt] || { abbr: plt.slice(0,2), color:'#78909c' };
+    html += `
+      <button class="plt-tile" onclick="selectTreePlatform('${plt.replace(/'/g,"\\'")}', '${esc(plt)}')"
+        style="background:${pm.color};">
+        <span class="plt-tile-abbr">${pm.abbr}</span>
+        <span style="font-size:.7rem;opacity:.9;">${esc(plt)}</span>
+      </button>`;
+  });
+  html += `</div><button class="tree-back-btn" style="margin-top:6px;" onclick="goBackTo('categories')">← Back</button>`;
+  body.innerHTML = html;
+}
+
+function selectTreePlatform(platform) {
+  treeState.platform = platform;
+  treeState.step = 'solution';
+  renderTree();
+}
+
+function renderSolution(body) {
+  const lang = treeState.lang;
+  const t    = T[lang] || T.en;
+  const meta = CAT_META[treeState.issue] || {};
+  const isTerminal = TERMINAL_ISSUES.has(treeState.issue);
+  let solutionHtml;
+  if (isTerminal) {
+    solutionHtml = getTerminalAnswer(treeState.issue, lang);
+  } else {
+    solutionHtml = buildGuidedAnswer(treeState.issue, treeState.platform || 'Other', lang);
+  }
+  body.innerHTML = `
+    <button class="tree-back-btn" onclick="goBackTo('${isTerminal ? 'categories' : 'platforms'}')">← Back</button>
+    <div class="tree-solution">
+      <div class="tree-sol-hdr">
+        <span style="font-size:1.3rem;">${meta.icon||'📋'}</span>
+        <span>📋 Guided Solution${isTerminal ? '' : ' — ' + esc(treeState.platform||'')}</span>
+      </div>
+      <div class="tree-sol-body">${solutionHtml}</div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;">
+      <button class="tree-restart" onclick="restartTree()">🔄 Start Over</button>
+      <button class="tree-restart" style="background:var(--text-muted);" onclick="closeGuidedTree()">✕ Close</button>
+    </div>`;
+}
+
+function restartTree() {
+  treeState.step = 'categories'; treeState.issue = null; treeState.issueDisplay = null; treeState.platform = null;
+  renderTree();
+}
+
+// =============================================================
+// AUTO-GUIDED PANEL
+// =============================================================
+function buildAutoGuidedPanel(guidedCategory, panelId) {
+  const meta = CAT_META[guidedCategory];
+  if (!meta) return '';
+  const isTerminal = TERMINAL_ISSUES.has(guidedCategory);
+  const lang = getTreeLang();
+  const t = T[lang] || T.en;
+  let bodyHtml = '';
+  if (isTerminal) {
+    const sol = getTerminalAnswer(guidedCategory, lang);
+    bodyHtml = `
+      <div class="agp-platform-label">Suggested action:</div>
+      <div class="agp-solution-area visible" id="agp-sol-${panelId}">${sol}</div>`;
+  } else {
+    let platBtns = PLATFORMS.map(plt => {
+      const pm = PLT_META[plt] || { abbr: plt.slice(0,2), color:'#78909c' };
+      return `<button class="plt-btn" onclick="agpSelectPlatform('${panelId}','${guidedCategory.replace(/'/g,"\\'")}','${plt.replace(/'/g,"\\'")}','${lang}')"
+        style="background:${pm.color};" title="${esc(plt)}">${pm.abbr}</button>`;
+    }).join('');
+    bodyHtml = `
+      <div class="agp-platform-label">${t.platformPrompt||'Select your platform to see steps:'}</div>
+      <div class="agp-platform-grid">${platBtns}</div>
+      <div class="agp-solution-area" id="agp-sol-${panelId}"></div>`;
+  }
+  return `
+    <div class="auto-guided-panel" id="agp-${panelId}">
+      <div class="agp-header">
+        <div class="agp-header-left">
+          <span class="agp-cat-icon">${meta.icon}</span>
+          <div>
+            <div class="agp-cat-label">📋 Guided Solution — ${esc(guidedCategory)}</div>
+            <div class="agp-cat-sub">Auto-detected from your query</div>
+          </div>
+        </div>
+        <button class="agp-dismiss" onclick="document.getElementById('agp-${panelId}').remove()" title="Dismiss">✕</button>
+      </div>
+      <div class="agp-body">
+        ${bodyHtml}
+        <button class="agp-open-tree" onclick="openGuidedTree('${guidedCategory.replace(/'/g,"\\'")}')">
+          🧭 Open Full Interactive Guide ›
+        </button>
+      </div>
+    </div>`;
+}
+
+function agpSelectPlatform(panelId, issueKey, platform, lang) {
+  const solArea = document.getElementById('agp-sol-' + panelId);
+  if (!solArea) return;
+  solArea.innerHTML = buildGuidedAnswer(issueKey, platform, lang);
+  solArea.classList.add('visible');
+  solArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// =============================================================
+// ENGLISH TRANSLATION TOGGLE
+// =============================================================
+function toggleEnglish(panelId) {
+  const panel = document.getElementById('en-panel-' + panelId);
+  const btn   = document.getElementById('btn-en-' + panelId);
+  if (!panel || !btn) return;
+  const isOpen = panel.classList.contains('open');
+  panel.classList.toggle('open', !isOpen);
+  btn.classList.toggle('is-open', !isOpen);
+  btn.innerHTML = isOpen ? '🌐En' : '✕ Hide English';
+  if (!isOpen) {
+    setTimeout(() => panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
+  }
+}
+
+// =============================================================
+// CHAT HELPERS
+// =============================================================
+function addUser(text) {
+  const area = document.getElementById('chat-area');
+  const row = document.createElement('div'); row.className = 'msg-row user';
+  row.innerHTML = `<div class="avatar user-av">👤</div><div class="bubble">${esc(text)}</div>`;
+  area.appendChild(row); scrollB();
+}
+
+// ADDED: Global store for bot message plain text (used by feedback modal)
+window._botMessages = {};
+
+let _msgCounter = 0;
+// MODIFIED: Added audioPath and botPlain parameters
+function addBot(html, messageId = null, guidedCategory = null, englishHtml = null, audioPath = null, botPlain = '') {
+  const area = document.getElementById('chat-area');
+  const row  = document.createElement('div'); row.className = 'msg-row bot';
+  _msgCounter++;
+  const panelId = messageId ? String(messageId) : ('p' + _msgCounter);
+
+  // ADDED: Store plain text for the feedback modal
+  const _botPlainText = botPlain || html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  window._botMessages[String(messageId || panelId)] = _botPlainText;
+
+  // MODIFIED: Rating row now includes the "Suggest improvement" button
+  const ratingHtml = messageId
+    ? `<div class="rating-row" id="rating-${messageId}">
+         <span class="rating-label">Rate:</span>
+         ${[1,2,3,4,5].map(n=>`<button class="star-btn" onclick="rateMessage(${messageId},${n},this.closest('.rating-row'))" title="${n} star">★</button>`).join('')}
+         <button class="btn-suggest" id="suggest-${messageId}"
+                 onclick="openFbModal('${messageId}')">✏️ Suggest improvement</button>
+       </div>`
+    : '';
+
+  // ADDED: Audio player — shown only when server returns a valid audio_path (base64 data URL)
+  // volume set to max (1.0) via oncanplay; download link lets user save the clip
+  const audioHtml = (typeof audioPath === 'string' && audioPath)
+    ? `<div class="audio-bar">
+         <span class="audio-label">🔊:</span>
+         <audio class="audio-player" controls preload="auto" oncanplay="this.volume=1.0">
+           <source src="${audioPath}" type="audio/mpeg"/>
+         </audio>
+       </div>`
+    : '';
+
+  // Translation toggle
+  const translateHtml = englishHtml
+    ? `<div class="translate-bar">
+         <button class="btn-translate" id="btn-en-${panelId}" onclick="toggleEnglish('${panelId}')">
+           🌐En
+         </button>
+         <span class="translate-hint">English version available</span>
+       </div>
+       <div class="en-panel" id="en-panel-${panelId}">
+         <div class="en-panel-label">🇬🇧 English Translation</div>
+         ${englishHtml}
+       </div>`
+    : '';
+
+  const guidedHtml = guidedCategory ? buildAutoGuidedPanel(guidedCategory, panelId) : '';
+
+  row.innerHTML = `
+    <div class="avatar bot-av">🛡️</div>
+    <div class="bubble">
+      <div id="rt-${panelId}">${html}</div>
+      ${ratingHtml}
+      ${audioHtml}
+      ${translateHtml}
+      ${guidedHtml}
+    </div>`;
+  area.appendChild(row);
+  scrollB();
+}
+
+function showTyping() {
+  const area = document.getElementById('chat-area');
+  const el = document.createElement('div'); el.className = 'typing-row'; el.id = 'typing';
+  el.innerHTML = `<div class="avatar bot-av">🛡️</div><div class="typing-bubble"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
+  area.appendChild(el); scrollB();
+}
+function hideTyping() { const e = document.getElementById('typing'); if (e) e.remove(); }
+function scrollB() { const a = document.getElementById('chat-area'); requestAnimationFrame(() => { a.scrollTop = a.scrollHeight; }); }
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// =============================================================
+// STAR RATING
+// =============================================================
+async function rateMessage(messageId, rating, ratingRow) {
+  try {
+    const stars = ratingRow.querySelectorAll('.star-btn');
+    stars.forEach((s, i) => { s.classList.toggle('lit', i < rating); s.style.pointerEvents = 'none'; });
+    await fetch('/rate_message', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({message_id: messageId, rating}) });
+    const label = ratingRow.querySelector('.rating-label');
+    label.innerHTML = `<span class="rating-done">✅ Rated ${rating}/5 – Thank you!</span>`;
+    stars.forEach(s => s.style.display = 'none');
+  } catch(e) { console.error('Rating failed', e); }
+}
+
+// =============================================================
+// ADDED: Suggest-Improvement Feedback Modal
+// =============================================================
+
+let _fbCurrentMsgId  = null;
+let _fbCurrentQuery  = null;
+
+function openFbModal(messageId) {
+  _fbCurrentMsgId = messageId;
+
+  // Pre-fill the bot response box with stored plain text
+  const stored = (window._botMessages || {})[String(messageId)] || '';
+  document.getElementById('fb-original-box').value = stored;
+  document.getElementById('fb-suggest-box').value  = '';
+
+  // Capture the last user query above this message
+  _fbCurrentQuery = _getLastUserQuery(messageId);
+
+  const btn = document.getElementById('fb-submit-btn');
+  if (btn) { btn.disabled = false; btn.textContent = 'Submit Suggestion'; }
+
+  document.getElementById('fb-modal-overlay').classList.add('open');
+  setTimeout(() => document.getElementById('fb-suggest-box').focus(), 80);
+}
+
+function closeFbModal() {
+  document.getElementById('fb-modal-overlay').classList.remove('open');
+  _fbCurrentMsgId = null;
+}
+
+async function submitFbSuggestion() {
+  const suggested = document.getElementById('fb-suggest-box').value.trim();
+  const original  = document.getElementById('fb-original-box').value.trim();
+  if (!suggested) {
+    document.getElementById('fb-suggest-box').focus();
+    return;
+  }
+
+  const btn = document.getElementById('fb-submit-btn');
+  btn.disabled = true; btn.textContent = 'Saving...';
+
+  try {
+    await fetch('/submit_response_feedback', {
+      method : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body   : JSON.stringify({
+        message_id         : _fbCurrentMsgId ? parseInt(_fbCurrentMsgId) : null,
+        user_query         : _fbCurrentQuery || '',
+        bot_response       : original,
+        suggested_response : suggested,
+      }),
+    });
+
+    // Mark the suggest button as submitted
+    const suggestBtn = document.getElementById(`suggest-${_fbCurrentMsgId}`);
+    if (suggestBtn) {
+      suggestBtn.textContent = '✅ Submitted';
+      suggestBtn.classList.add('submitted');
+      suggestBtn.onclick = null;
+    }
+
+    closeFbModal();
+  } catch (e) {
+    btn.disabled = false; btn.textContent = 'Retry';
+    console.error('Feedback submit failed:', e);
+  }
+}
+
+// Helper: find the text of the user message that preceded this bot message
+function _getLastUserQuery(msgId) {
+  try {
+    const area = document.getElementById('chat-area');
+    const allRows = Array.from(area.querySelectorAll('.msg-row'));
+    for (let i = allRows.length - 1; i >= 0; i--) {
+      if (allRows[i].querySelector(`#rating-${msgId}`)) {
+        for (let j = i - 1; j >= 0; j--) {
+          if (allRows[j].classList.contains('user')) {
+            return allRows[j].querySelector('.bubble')?.textContent?.trim() || '';
+          }
+        }
+        break;
+      }
+    }
+  } catch (_) {}
+  return '';
+}
+
+// =============================================================
+// RAG CHAT
+// =============================================================
+async function sendMessage() {
+  const inp = document.getElementById('user-input');
+  const msg = inp.value.trim(); if (!msg) return;
+  addUser(msg); inp.value = ''; inp.style.height = 'auto'; showTyping();
+  try {
+    const fd = new FormData();
+    fd.append('msg', msg);
+    fd.append('target_lang', currentOutputLang);
+    const r = await fetch('/get', { method:'POST', body: fd });
+    const data = await r.json(); hideTyping();
+    // MODIFIED: Pass audio_path to addBot
+    addBot(
+      data.html,
+      data.message_id,
+      data.guided_category,
+      data.english_html  || null,
+      data.audio_path    || null,   // ADDED
+      ''                            // plain text (extracted from html inside addBot)
+    );
+  } catch(e) { hideTyping(); addBot('⚠️ Network error. Please try again.'); }
+}
+function sendChip(chip) { document.getElementById('user-input').value = chip.textContent; sendMessage(); }
+function handleKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }
+function autoResize(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 110) + 'px'; }
+
+// =============================================================
+// SIDEBAR ACTIONS
+// =============================================================
+function openQuickFeedback() { window.open('/feedback', '_blank'); }
+function viewHistory()       { window.open('/history', '_blank'); }
+function downloadReport()    { window.location.href = '/download_report'; }
+
+async function clearConversation() {
+  if (!confirm('Clear the current chat?')) return;
+  await fetch('/clear_conversation', { method:'POST' });
+  document.getElementById('chat-area').innerHTML = `
+    <div class="welcome-card">
+      <div class="emoji">🛡️</div><h2>Chat Cleared</h2>
+      <p>Your conversation has been cleared. Start a new question!</p>
+    </div>`;
+}
+async function logout() {
+  await fetch('/auth/logout', { method:'POST' });
+  window.location.href = '/login';
+}
+
+// =============================================================
+// FAQ BUILDER
+// =============================================================
+function buildFAQ() {
+  const list = document.getElementById('faq-list');
+  FAQS.forEach((faq, i) => {
+    const item = document.createElement('div'); item.className = 'faq-item';
+    item.innerHTML = `<div class="faq-q" onclick="toggleFAQ(${i})"><span class="faq-q-text">${faq.q}</span><span class="faq-arr">▼</span></div><div class="faq-a">${faq.a}</div>`;
+    list.appendChild(item);
+  });
+}
+function toggleFAQ(i) { document.querySelectorAll('.faq-item')[i].classList.toggle('open'); }
+
+buildFAQ();
+</script>
+</body>
+</html>

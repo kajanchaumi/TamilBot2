@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cyber Mitra – Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", "Noto Sans Tamil", sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #f0f0f0 0%, #ffffff 50%, #f5f5f5 100%);
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 40px 44px;
+      width: 100%;
+      max-width: 430px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+      border: 1px solid #e0e0e0;
+    }
+
+    .logo { text-align: center; margin-bottom: 28px; }
+    .logo-icon {
+      width: 64px; height: 64px;
+      background: linear-gradient(135deg, #0a0a0a, #1a1a1a);
+      border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 30px; margin-bottom: 12px;
+    }
+    .logo h1 { font-size: 1.5rem; color: #0d0d0d; font-weight: 700; }
+    .logo p  { font-size: 0.82rem; color: #777777; margin-top: 4px; }
+
+    /* Tab switcher */
+    .tabs {
+      display: flex;
+      border-bottom: 2px solid #e0e0e0;
+      margin-bottom: 28px;
+    }
+    .tab-btn {
+      flex: 1; padding: 10px;
+      background: none; border: none;
+      font-size: 0.95rem; font-weight: 500; cursor: pointer;
+      color: #999999; transition: color .2s;
+      border-bottom: 3px solid transparent; margin-bottom: -2px;
+    }
+    .tab-btn.active { color: #0d0d0d; border-bottom-color: #111111; }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    label {
+      display: block; font-size: 0.83rem;
+      font-weight: 600; color: #444444; margin-bottom: 5px;
+    }
+    input[type="email"],
+    input[type="password"],
+    input[type="text"],
+    input[type="number"] {
+      width: 100%; padding: 11px 14px;
+      border: 1.5px solid #cccccc; border-radius: 10px;
+      font-size: 0.93rem; font-family: inherit;
+      outline: none; transition: border-color .2s;
+      margin-bottom: 16px;
+      background: #ffffff; color: #0d0d0d;
+    }
+    input:focus { border-color: #111111; }
+
+    .btn-primary {
+      width: 100%; padding: 13px;
+      background: linear-gradient(135deg, #111111, #000000);
+      color: #ffffff; border: none; border-radius: 10px;
+      font-size: 0.97rem; font-weight: 600; cursor: pointer;
+      transition: opacity .2s;
+    }
+    .btn-primary:hover   { opacity: 0.88; }
+    .btn-primary:disabled { opacity: 0.5; cursor: default; }
+
+    .btn-secondary {
+      width: 100%; padding: 11px;
+      background: none; color: #111111;
+      border: 1.5px solid #cccccc; border-radius: 10px;
+      font-size: 0.9rem; font-weight: 600; cursor: pointer;
+      margin-top: 10px; transition: background .2s, border-color .2s;
+    }
+    .btn-secondary:hover { background: #f5f5f5; border-color: #999999; }
+
+    .error-msg {
+      background: #fff0f0; color: #cc0000;
+      border-radius: 8px; padding: 10px 14px;
+      font-size: 0.85rem; margin-bottom: 16px; display: none;
+      border: 1px solid #ffcccc;
+    }
+    .success-msg {
+      background: #f0fff4; color: #166534;
+      border-radius: 8px; padding: 10px 14px;
+      font-size: 0.85rem; margin-bottom: 16px; display: none;
+      border: 1px solid #bbf7d0;
+    }
+    .info-msg {
+      background: #f5f5f5; color: #333333;
+      border-radius: 8px; padding: 10px 14px;
+      font-size: 0.85rem; margin-bottom: 16px;
+      border: 1px solid #e0e0e0;
+    }
+
+    .password-hint {
+      font-size: 0.76rem; color: #999999;
+      margin-top: -12px; margin-bottom: 14px;
+    }
+
+    /* OTP pane */
+    #pane-otp { display: none; }
+    #pane-otp.active { display: block; }
+
+    .otp-input-row {
+      display: flex; gap: 10px; justify-content: center;
+      margin-bottom: 20px;
+    }
+    .otp-digit {
+      width: 52px; height: 58px;
+      border: 2px solid #cccccc; border-radius: 12px;
+      font-size: 1.5rem; font-weight: 700; text-align: center;
+      outline: none; transition: border-color .2s;
+      margin-bottom: 0 !important;
+      background: #ffffff; color: #0d0d0d;
+    }
+    .otp-digit:focus { border-color: #111111; }
+
+    .resend-row {
+      text-align: center; font-size: 0.82rem; color: #888888;
+      margin-bottom: 16px;
+    }
+    .resend-link {
+      color: #111111; cursor: pointer; font-weight: 600;
+      text-decoration: none; border: none; background: none;
+      font-size: 0.82rem; font-family: inherit;
+    }
+    .resend-link:disabled { color: #aaaaaa; cursor: default; }
+
+    .countdown { color: #aaaaaa; font-weight: 500; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">🛡️</div>
+    <h1>Cyber காவலன்</h1>
+    <p>Tamil Cyber-Safety Assistant</p>
+  </div>
+
+  <!-- TABS (hidden during OTP step) -->
+  <div class="tabs" id="auth-tabs">
+    <button class="tab-btn active" onclick="switchTab('login', event)">Sign In</button>
+    <button class="tab-btn"       onclick="switchTab('register', event)">Create Account</button>
+  </div>
+
+  <!-- ── LOGIN ──────────────────────────────────────────────── -->
+  <div id="pane-login" class="tab-pane active">
+    <div class="error-msg"   id="login-err"></div>
+    <div class="success-msg" id="login-ok"></div>
+    <label>Email address</label>
+    <input type="email" id="login-email" placeholder="you@example.com" autocomplete="email"/>
+    <label>Password</label>
+    <input type="password" id="login-pwd" placeholder="••••••••" autocomplete="current-password"
+           onkeydown="if(event.key==='Enter') doLogin()"/>
+    <button class="btn-primary" id="login-btn" onclick="doLogin()">Sign In</button>
+  </div>
+
+  <!-- ── REGISTER ───────────────────────────────────────────── -->
+  <div id="pane-register" class="tab-pane">
+    <div class="error-msg"   id="reg-err"></div>
+    <div class="success-msg" id="reg-ok"></div>
+    <label>Email address</label>
+    <input type="email" id="reg-email" placeholder="you@example.com" autocomplete="email"/>
+    <label>Password</label>
+    <input type="password" id="reg-pwd" placeholder="Min. 8 characters" autocomplete="new-password"
+           onkeydown="if(event.key==='Enter') doRegister()"/>
+    <p class="password-hint">At least 8 characters required.</p>
+    <label>Confirm Password</label>
+    <input type="password" id="reg-pwd2" placeholder="Repeat password" autocomplete="new-password"
+           onkeydown="if(event.key==='Enter') doRegister()"/>
+    <button class="btn-primary" id="reg-btn" onclick="doRegister()">Create Account</button>
+  </div>
+
+  <!-- ── OTP VERIFICATION ───────────────────────────────────── -->
+  <div id="pane-otp">
+    <div class="info-msg">
+      📧 We've sent a <strong>6-digit verification code</strong> to
+      <strong id="otp-email-display"></strong>.<br/>
+      Please check your inbox (and spam folder).
+    </div>
+    <div class="error-msg"   id="otp-err"></div>
+    <div class="success-msg" id="otp-ok"></div>
+
+    <label style="text-align:center; display:block; margin-bottom:14px;">
+      Enter your verification code
+    </label>
+    <div class="otp-input-row" id="otp-inputs">
+      <input class="otp-digit" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]"/>
+      <input class="otp-digit" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]"/>
+      <input class="otp-digit" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]"/>
+      <input class="otp-digit" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]"/>
+      <input class="otp-digit" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]"/>
+      <input class="otp-digit" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]"/>
+    </div>
+
+    <button class="btn-primary" id="otp-btn" onclick="doVerifyOtp()">Verify Code</button>
+
+    <div class="resend-row" style="margin-top:14px;">
+      Didn't receive it?
+      <button class="resend-link" id="resend-btn" onclick="resendOtp()" disabled>
+        Resend in <span class="countdown" id="countdown">60</span>s
+      </button>
+    </div>
+
+    <button class="btn-secondary" onclick="backToRegister()">← Back to Register</button>
+  </div>
+</div>
+
+<script>
+  /* ── State ─────────────────────────────────────────────── */
+  let pendingEmail = '';
+  let countdownTimer = null;
+
+  /* ── Tab switching ─────────────────────────────────────── */
+  function switchTab(tab, evt) {
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('pane-' + tab).classList.add('active');
+    if (evt) evt.currentTarget.classList.add('active');
+  }
+
+  /* ── Message helpers ───────────────────────────────────── */
+  function showMsg(id, msg, type='error') {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.className = type === 'error' ? 'error-msg' : 'success-msg';
+    el.style.display = 'block';
+  }
+  function hideMsg(id) { document.getElementById(id).style.display = 'none'; }
+
+  /* ── Login ─────────────────────────────────────────────── */
+  async function doLogin() {
+    hideMsg('login-err'); hideMsg('login-ok');
+    const email = document.getElementById('login-email').value.trim();
+    const pwd   = document.getElementById('login-pwd').value;
+    const btn   = document.getElementById('login-btn');
+    if (!email || !pwd) { showMsg('login-err', 'Please fill in all fields.'); return; }
+    btn.disabled = true; btn.textContent = 'Signing in…';
+    try {
+      const r = await fetch('/auth/login', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ email, password: pwd })
+      });
+      const d = await r.json();
+      if (r.ok) {
+        showMsg('login-ok', `Welcome back, ${d.email}!`, 'success');
+        setTimeout(() => window.location.href = '/chat', 600);
+      } else {
+        showMsg('login-err', d.error || 'Login failed.');
+        btn.disabled = false; btn.textContent = 'Sign In';
+      }
+    } catch(e) {
+      showMsg('login-err', 'Network error. Try again.');
+      btn.disabled = false; btn.textContent = 'Sign In';
+    }
+  }
+
+  /* ── Register ──────────────────────────────────────────── */
+  async function doRegister() {
+    hideMsg('reg-err'); hideMsg('reg-ok');
+    const email = document.getElementById('reg-email').value.trim();
+    const pwd   = document.getElementById('reg-pwd').value;
+    const pwd2  = document.getElementById('reg-pwd2').value;
+    const btn   = document.getElementById('reg-btn');
+    if (!email || !pwd || !pwd2) { showMsg('reg-err','Please fill in all fields.'); return; }
+    if (pwd !== pwd2)            { showMsg('reg-err','Passwords do not match.'); return; }
+    if (pwd.length < 8)          { showMsg('reg-err','Password must be at least 8 characters.'); return; }
+    btn.disabled = true; btn.textContent = 'Creating account…';
+    try {
+      const r = await fetch('/auth/register', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ email, password: pwd })
+      });
+      const d = await r.json();
+      if (r.ok) {
+        if (d.status === 'confirm_email') {
+          pendingEmail = d.email || email;
+          showOtpPane();
+        } else {
+          showMsg('reg-ok', `Account created! Welcome, ${d.email}`, 'success');
+          setTimeout(() => window.location.href = '/chat', 700);
+        }
+      } else {
+        showMsg('reg-err', d.error || 'Registration failed.');
+        btn.disabled = false; btn.textContent = 'Create Account';
+      }
+    } catch(e) {
+      showMsg('reg-err', 'Network error. Try again.');
+      btn.disabled = false; btn.textContent = 'Create Account';
+    }
+  }
+
+  /* ── OTP pane helpers ──────────────────────────────────── */
+  function showOtpPane() {
+    document.getElementById('auth-tabs').style.display = 'none';
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    document.getElementById('pane-otp').classList.add('active');
+    document.getElementById('pane-otp').style.display = 'block';
+    document.getElementById('otp-email-display').textContent = pendingEmail;
+    hideMsg('otp-err'); hideMsg('otp-ok');
+    // Clear digits
+    document.querySelectorAll('.otp-digit').forEach(d => d.value = '');
+    document.querySelectorAll('.otp-digit')[0].focus();
+    startCountdown();
+  }
+
+  function backToRegister() {
+    clearInterval(countdownTimer);
+    document.getElementById('auth-tabs').style.display = 'flex';
+    document.getElementById('pane-otp').style.display = 'none';
+    document.getElementById('pane-otp').classList.remove('active');
+    switchTab('register');
+    document.getElementById('reg-btn').disabled = false;
+    document.getElementById('reg-btn').textContent = 'Create Account';
+  }
+
+  /* OTP digit auto-advance */
+  document.querySelectorAll('.otp-digit').forEach((input, idx, arr) => {
+    input.addEventListener('input', () => {
+      input.value = input.value.replace(/\D/g,'').slice(-1);
+      if (input.value && idx < arr.length - 1) arr[idx+1].focus();
+    });
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Backspace' && !input.value && idx > 0) arr[idx-1].focus();
+      if (e.key === 'Enter') doVerifyOtp();
+    });
+    input.addEventListener('paste', e => {
+      e.preventDefault();
+      const paste = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g,'');
+      arr.forEach((d, i) => { d.value = paste[i] || ''; });
+      arr[Math.min(paste.length, arr.length-1)].focus();
+    });
+  });
+
+  function getOtpValue() {
+    return Array.from(document.querySelectorAll('.otp-digit')).map(d=>d.value).join('');
+  }
+
+  /* ── Verify OTP ────────────────────────────────────────── */
+  async function doVerifyOtp() {
+    hideMsg('otp-err'); hideMsg('otp-ok');
+    const token = getOtpValue();
+    if (token.length < 6) { showMsg('otp-err','Please enter the complete 6-digit code.'); return; }
+    const btn = document.getElementById('otp-btn');
+    btn.disabled = true; btn.textContent = 'Verifying…';
+    try {
+      const r = await fetch('/auth/verify_otp', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ email: pendingEmail, token })
+      });
+      const d = await r.json();
+      if (r.ok) {
+        clearInterval(countdownTimer);
+        showMsg('otp-ok', '✅ Email verified! Redirecting…', 'success');
+        setTimeout(() => window.location.href = '/chat', 900);
+      } else {
+        showMsg('otp-err', d.error || 'Verification failed. Check the code and try again.');
+        btn.disabled = false; btn.textContent = 'Verify Code';
+      }
+    } catch(e) {
+      showMsg('otp-err','Network error. Try again.');
+      btn.disabled = false; btn.textContent = 'Verify Code';
+    }
+  }
+
+  /* ── Resend OTP ────────────────────────────────────────── */
+  async function resendOtp() {
+    const btn = document.getElementById('resend-btn');
+    btn.disabled = true;
+    try {
+      await fetch('/auth/register', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ email: pendingEmail, password: '________' })
+      });
+    } catch(_) {}
+    showMsg('otp-ok','A new code has been sent to your email.','success');
+    startCountdown();
+  }
+
+  function startCountdown(seconds=60) {
+    const btn      = document.getElementById('resend-btn');
+    const counter  = document.getElementById('countdown');
+    let remaining  = seconds;
+    btn.disabled   = true;
+    counter.textContent = remaining;
+    clearInterval(countdownTimer);
+    countdownTimer = setInterval(() => {
+      remaining--;
+      counter.textContent = remaining;
+      if (remaining <= 0) {
+        clearInterval(countdownTimer);
+        btn.innerHTML = 'Resend code';
+        btn.disabled  = false;
+      }
+    }, 1000);
+  }
+</script>
+</body>
+</html>

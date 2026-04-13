@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cyber காவலன் – Chat History</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", "Noto Sans Tamil", sans-serif;
+      background: #080c14;
+      min-height: 100vh;
+    }
+    header {
+      background: linear-gradient(135deg, #020509, #060e1c);
+      color: #fff;
+      padding: 14px 28px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,.6);
+      position: sticky; top: 0; z-index: 10;
+    }
+    .hdr-title { font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .back-btn {
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.15);
+      color: #a0aec0; border-radius: 20px;
+      padding: 6px 16px; font-size: .82rem; cursor: pointer;
+    }
+    .back-btn:hover { background: rgba(255,255,255,.14); }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 24px 20px 40px;
+    }
+
+    .toolbar {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .toolbar h2 { font-size: 1rem; color: #94a3b8; flex: 1; }
+    .filter-select {
+      padding: 7px 12px; border: 1.5px solid #1e2d45; border-radius: 8px;
+      font-size: .82rem; font-family: inherit; outline: none; background: #0d1525; color: #c9d4e0;
+    }
+    .search-input {
+      padding: 7px 14px; border: 1.5px solid #1e2d45; border-radius: 8px;
+      font-size: .82rem; font-family: inherit; outline: none; width: 200px;
+      background: #0d1525; color: #c9d4e0;
+    }
+    .search-input:focus, .filter-select:focus { border-color: #2563eb; }
+
+    .stats-bar {
+      background: #0d1525; border-radius: 10px;
+      padding: 12px 18px;
+      display: flex; gap: 24px; margin-bottom: 18px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.4);
+      flex-wrap: wrap;
+    }
+    .stat { text-align: center; }
+    .stat .num { font-size: 1.4rem; font-weight: 700; color: #60a5fa; }
+    .stat .lbl { font-size: .72rem; color: #4b5563; }
+
+    .empty {
+      text-align: center; padding: 60px 20px; color: #4b5563;
+      font-size: .95rem;
+    }
+    .empty .icon { font-size: 3rem; display: block; margin-bottom: 12px; }
+
+    .turn-card {
+      background: #0d1525;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      overflow: hidden;
+      box-shadow: 0 1px 5px rgba(0,0,0,.4);
+      animation: fadeIn .2s ease;
+    }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(4px); } to { opacity:1; } }
+
+    .turn-header {
+      padding: 11px 18px;
+      background: #0a1220;
+      border-bottom: 1px solid #1a2640;
+      display: flex; align-items: center; gap: 10px;
+      cursor: pointer; user-select: none;
+    }
+    .turn-header:hover { background: #0c1830; }
+    .turn-num {
+      background: #1e3a6e; color: #93c5fd;
+      width: 26px; height: 26px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .72rem; font-weight: 700; flex-shrink: 0;
+    }
+    .turn-q { flex: 1; font-size: .88rem; color: #cbd5e1; font-weight: 500; }
+    .turn-meta { display: flex; gap: 8px; align-items: center; }
+    .badge {
+      border-radius: 10px; padding: 2px 9px; font-size: .7rem; font-weight: 600;
+    }
+    .badge-lang  { background: #052e16; color: #4ade80; }
+    .badge-mode  { background: #1c1007; color: #fb923c; }
+    .badge-block { background: #1c0507; color: #f87171; }
+    .turn-time { font-size: .72rem; color: #374151; }
+    .arr { font-size: .7rem; color: #374151; transition: transform .2s; }
+    .turn-card.open .arr { transform: rotate(180deg); }
+
+    .turn-body {
+      padding: 0 18px; max-height: 0; overflow: hidden;
+      transition: max-height .3s ease, padding .2s;
+    }
+    .turn-card.open .turn-body { max-height: 600px; padding: 14px 18px; }
+
+    .section-label { font-size: .72rem; font-weight: 700; color: #374151; text-transform: uppercase; margin-bottom: 6px; }
+    .answer-box {
+      background: #0a1220; border-radius: 8px; padding: 12px 14px;
+      font-size: .86rem; line-height: 1.7; color: #cbd5e1;
+      max-height: 260px; overflow-y: auto; margin-bottom: 10px;
+    }
+    .answer-box a { color: #60a5fa; }
+    .sources { font-size: .78rem; color: #60a5fa; margin-top: 6px; }
+    .sources a { display: block; word-break: break-all; }
+
+    .load-more {
+      display: block; margin: 20px auto;
+      padding: 10px 28px;
+      background: #1e3a6e; color: #93c5fd;
+      border: none; border-radius: 20px;
+      font-size: .88rem; cursor: pointer;
+      transition: opacity .2s;
+    }
+    .load-more:hover { opacity: 0.88; }
+    .load-more:disabled { opacity: 0.5; cursor: default; }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-thumb { background: #1e2d45; border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="hdr-title">📜 Chat History</div>
+  <button class="back-btn" onclick="window.close()">✕ Close</button>
+</header>
+
+<div class="container">
+  <div class="stats-bar" id="stats-bar">
+    <div class="stat"><div class="num" id="stat-total">—</div><div class="lbl">Total Turns</div></div>
+    <div class="stat"><div class="num" id="stat-rag">—</div><div class="lbl">RAG Chats</div></div>
+    <div class="stat"><div class="num" id="stat-guided">—</div><div class="lbl">Guided Steps</div></div>
+    <div class="stat"><div class="num" id="stat-blocked">—</div><div class="lbl">Blocked</div></div>
+  </div>
+
+  <div class="toolbar">
+    <h2 id="result-count">Loading history…</h2>
+    <input class="search-input" id="search-box" placeholder="🔍 Search questions…" oninput="filterCards()"/>
+    <select class="filter-select" id="mode-filter" onchange="filterCards()">
+      <option value="">All modes</option>
+      <option value="rag">RAG Chat</option>
+      <option value="guided">Guided</option>
+    </select>
+    <select class="filter-select" id="lang-filter" onchange="filterCards()">
+      <option value="">All languages</option>
+    </select>
+  </div>
+
+  <div id="history-list"></div>
+  <button class="load-more" id="load-more-btn" onclick="loadMore()" style="display:none">Load More</button>
+</div>
+
+<script>
+let allData  = [];
+let offset   = 0;
+const LIMIT  = 50;
+let loading  = false;
+
+async function fetchHistory(off=0) {
+  try {
+    const r = await fetch(`/history_data?limit=${LIMIT}&offset=${off}`);
+    const d = await r.json();
+    return d.history || [];
+  } catch(e) {
+    return [];
+  }
+}
+
+async function init() {
+  const data = await fetchHistory(0);
+  allData    = data;
+  offset     = data.length;
+
+  updateStats(data);
+  populateLangFilter(data);
+  renderCards(data);
+
+  const countEl = document.getElementById('result-count');
+  countEl.textContent = `${data.length} conversation${data.length!==1?'s':''} found`;
+
+  if (data.length >= LIMIT) {
+    document.getElementById('load-more-btn').style.display = 'block';
+  }
+}
+
+async function loadMore() {
+  if (loading) return;
+  loading = true;
+  const btn = document.getElementById('load-more-btn');
+  btn.disabled = true; btn.textContent = 'Loading…';
+
+  const more = await fetchHistory(offset);
+  allData = allData.concat(more);
+  offset += more.length;
+  renderCards(allData, true);
+  updateStats(allData);
+
+  btn.disabled = false; btn.textContent = 'Load More';
+  if (more.length < LIMIT) btn.style.display = 'none';
+  loading = false;
+}
+
+function updateStats(data) {
+  document.getElementById('stat-total').textContent   = data.length;
+  document.getElementById('stat-rag').textContent     = data.filter(d=>d.mode==='rag').length;
+  document.getElementById('stat-guided').textContent  = data.filter(d=>d.mode==='guided').length;
+  document.getElementById('stat-blocked').textContent = data.filter(d=>d.blocked).length;
+}
+
+function populateLangFilter(data) {
+  const langs = [...new Set(data.map(d=>d.detected_lang||'unknown').filter(Boolean))];
+  const sel   = document.getElementById('lang-filter');
+  langs.forEach(l => {
+    const opt = document.createElement('option');
+    opt.value = l; opt.textContent = l.toUpperCase();
+    sel.appendChild(opt);
+  });
+}
+
+function renderCards(data, replace=true) {
+  const list = document.getElementById('history-list');
+  if (replace) list.innerHTML = '';
+
+  const search = document.getElementById('search-box').value.toLowerCase();
+  const mode   = document.getElementById('mode-filter').value;
+  const lang   = document.getElementById('lang-filter').value;
+
+  let filtered = data;
+  if (search) filtered = filtered.filter(d => (d.question||'').toLowerCase().includes(search) || (d.answer||'').toLowerCase().includes(search));
+  if (mode)   filtered = filtered.filter(d => d.mode === mode);
+  if (lang)   filtered = filtered.filter(d => d.detected_lang === lang);
+
+  document.getElementById('result-count').textContent =
+    `${filtered.length} result${filtered.length!==1?'s':''}` +
+    (search||mode||lang ? ' (filtered)' : '');
+
+  if (!filtered.length) {
+    list.innerHTML = `<div class="empty"><span class="icon">📭</span>No conversations found.</div>`;
+    return;
+  }
+
+  filtered.forEach((item, i) => {
+    const card = document.createElement('div');
+    card.className = 'turn-card';
+    card.dataset.idx = i;
+
+    const ts      = item.created_at ? new Date(item.created_at).toLocaleString() : item.timestamp || '';
+    const modeBdg = `<span class="badge badge-mode">${item.mode||'rag'}</span>`;
+    const langBdg = item.detected_lang ? `<span class="badge badge-lang">${item.detected_lang.toUpperCase()}</span>` : '';
+    const blkBdg  = item.blocked ? `<span class="badge badge-block">BLOCKED</span>` : '';
+
+    const sources = (item.sources||[]);
+    const srcHtml = sources.length
+      ? `<div class="section-label">Sources</div>
+         <div class="sources">${sources.map((s,j)=>`<a href="${s}" target="_blank">${j+1}. ${s}</a>`).join('')}</div>`
+      : '';
+
+    const enQuery = item.english_query
+      ? `<div class="section-label" style="margin-top:8px">English query</div>
+         <div style="font-size:.82rem;color:#666;margin-bottom:8px">${escHtml(item.english_query)}</div>`
+      : '';
+
+    card.innerHTML = `
+      <div class="turn-header" onclick="toggleCard(this)">
+        <div class="turn-num">${i+1}</div>
+        <div class="turn-q">${escHtml((item.question||'').substring(0,120))}</div>
+        <div class="turn-meta">
+          ${modeBdg}${langBdg}${blkBdg}
+          <span class="turn-time">${ts}</span>
+          <span class="arr">▼</span>
+        </div>
+      </div>
+      <div class="turn-body">
+        <div class="section-label">Question</div>
+        <div style="font-size:.88rem;color:#333;margin-bottom:8px;">${escHtml(item.question||'')}</div>
+        ${enQuery}
+        <div class="section-label">Answer</div>
+        <div class="answer-box">${item.answer||''}</div>
+        ${srcHtml}
+      </div>`;
+
+    list.appendChild(card);
+  });
+}
+
+function toggleCard(header) {
+  header.closest('.turn-card').classList.toggle('open');
+}
+
+function filterCards() {
+  renderCards(allData, true);
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+init();
+</script>
+</body>
+</html>
